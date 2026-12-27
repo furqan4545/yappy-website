@@ -9,7 +9,6 @@
 **Made by others, under their own licences:**
 
 - Liquid Glass UI (`src/components/liquid-glass/`), by bilalgursen, MIT: https://github.com/bilalgursen/liquid-glass
-- Instrument Sans and Dela Gothic One (`public/fonts/`), SIL Open Font License 1.1, texts next to the fonts
 - Fluent Emoji (`public/icons/`), by Microsoft, MIT: https://github.com/microsoft/fluentui-emoji
 - Photos seen in the hot dog video: “Costco Wholesale Kanazawa Seaside Warehouse Store” by Nesnad, CC BY 4.0, and “Costco Wholesale” by Corey Coyle, CC BY 3.0, both via Wikimedia Commons
 
