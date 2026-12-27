@@ -44,14 +44,13 @@ section { position: relative; scroll-margin-top: 20px }
 .hero { height: max(660px, min(100svh, 1000px)); background: var(--sun); overflow: clip; isolation: isolate }
 .hero-rings { position: absolute; z-index: -1; left: 50%; top: 40%; width: 150vmax; height: 150vmax; translate: -56% -52%; pointer-events: none; max-width: none }
 .hero-toy { position: absolute; left: 58%; top: 43.5%; height: min(77%, 740px); max-width: 74vw; translate: -46% -50% }
-.hero-toy > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none } .hero-toy > .hero-face { inset: auto }
+.hero-toy > img, .hero-toy > canvas, .bye-toy > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none }
 .hero-screen { position: absolute; scale: 1.012; border-radius: 9% / 4.6%; overflow: hidden; background: #0d1030 } .hero-screen video { width: 100%; height: 100%; object-fit: cover }
 .hero-words { position: absolute; left: 0; right: 0; bottom: 56px; display: flex; align-items: end; justify-content: space-between; gap: 32px }
 .hero-words::before { content: ""; position: absolute; z-index: -1; inset: -120px -50vw -60px; background: linear-gradient(to top, var(--sun) 38%, rgb(255 217 59 / 0)) }
 .kicker { font-size: 21px; font-weight: 650; margin-bottom: 10px }
 h1 { font-size: clamp(38px, 5.4vw, 76px); line-height: 1; letter-spacing: -.04em; max-width: 10.4em }
 .hero-act { display: grid; justify-items: end; gap: 14px; flex: none; font-weight: 600; text-align: right }
-.hero-tools { position: absolute; right: max(var(--edge), 50vw - 630px); top: 92px; display: flex; gap: 10px }
 
 /* 2 */
 .films { background: var(--paper) }
@@ -74,8 +73,7 @@ h1 { font-size: clamp(38px, 5.4vw, 76px); line-height: 1; letter-spacing: -.04em
 .steps strong { display: block; font-size: 40px; line-height: 1.1; letter-spacing: -.03em; margin-bottom: 10px }
 .steps li:nth-child(odd) { left: max(var(--edge), 50% - 590px) } .steps li:nth-child(2) { right: max(var(--edge), 50% - 590px) }
 .wave { position: absolute; left: calc(50% + var(--t) * .37); top: calc(93svh - var(--t) * .57); height: 120px; translate: 0 -50%; display: flex; align-items: center; gap: 5px; opacity: var(--wave) }
-.wave i { width: 6px; height: calc(var(--h) * 100%); border-radius: 9px; background: var(--fur); scale: 1 var(--wave); animation: say 1s calc(var(--i) * -73ms) infinite ease-in-out alternate } @keyframes say { from { scale: 1 .3 } to { scale: 1 1 } }
-[data-step="1"] .wave i, [data-step="2"] .wave i, .story-stage[data-moving=false] .wave i { animation-play-state: paused }
+.wave i { width: 6px; height: calc(var(--h) * 100%); border-radius: 9px; background: var(--fur); scale: 1 var(--wave); animation: say .5s calc(var(--i) * -73ms) 6 ease-in-out alternate both } @keyframes say { from { scale: 1 .3 } to { scale: 1 1 } }
 .bits { position: absolute; right: calc(50% + var(--t) * .3); top: calc(93svh - var(--t) * .52); width: 0; height: 0; opacity: calc(var(--burst) * (1 - var(--done))) }
 .bits > * { position: absolute; --go: calc(var(--burst) * (1 - var(--join))); translate: calc(-50% + var(--x) * var(--go) + var(--join) * var(--t) * 1.05) calc(-50% + var(--y) * var(--go) - var(--join) * 60px); scale: calc(.4 + .6 * var(--go)); rotate: calc(var(--r) * var(--go)) }
 .bits b { padding: 10px 20px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 30px; font-weight: 650; letter-spacing: -.02em; white-space: nowrap } .bits img { width: 92px; max-width: none }
@@ -111,7 +109,7 @@ h3 { font-size: 30px; line-height: 1.1; letter-spacing: -.028em; font-weight: 65
 
 /* 9 */
 .bye { background: var(--mist); text-align: center; overflow: clip } .bye .wrap { padding-top: 120px; display: grid; justify-items: center; gap: 22px } .bye h2 { font-size: clamp(48px, 8vw, 112px); letter-spacing: -.045em; line-height: .98 } .bye p { font-size: 21px; color: var(--soft); text-wrap: balance }
-.bye-toy { position: relative; width: min(600px, 92vw); aspect-ratio: 4.9 / 4.7; margin: 12px auto -14px } .bye-toy img { position: absolute; inset: 0; width: 100%; height: 100% }
+.bye-toy { position: relative; width: min(600px, 92vw); aspect-ratio: 4.9 / 4.7; margin: 12px auto -14px }
 footer { background: var(--mist); color: var(--soft); font-size: 15px; padding-block: 28px 36px; border-top: 1px solid #d3dbfb } footer .wrap { display: flex; justify-content: space-between; align-items: start; gap: 24px; flex-wrap: wrap } footer summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; margin-top: -11px } footer li { max-width: 60ch; padding-block: 4px }
 
 .player { margin: auto; padding: 0; border: 0; background: none; overflow: visible; max-width: none; max-height: none } .player::backdrop { background: rgb(11 10 44 / .86) }
@@ -121,7 +119,7 @@ footer { background: var(--mist); color: var(--soft); font-size: 15px; padding-b
 @media (max-width: 1100px) { .story-stage { --t: min(460px, 56svh) } .steps li { width: 220px; font-size: 18px } .bits { scale: .72 } .wave { scale: .7; transform-origin: 0 50% } .panel { padding-right: 56px } .panel-toy { width: 300px; right: 370px } .asked-in { grid-template-columns: 1fr } .hero-toy { max-width: 88vw; height: auto; width: 88vw; left: 50%; translate: -46% -54% } }
 @media (max-width: 760px) {
   body { font-size: 17px } .head { padding-bottom: 32px } .bar { padding-block: 14px } .bar nav { display: none }
-  .hero { height: max(660px, 100svh) } .hero-toy { width: 118vw; max-width: none; left: 50%; top: 37%; translate: -47.75% -50% } .hero-tools { top: 14px; right: var(--edge); zoom: .92 }
+  .hero { height: max(660px, 100svh) } .hero-toy { width: 118vw; max-width: none; left: 50%; top: 37%; translate: -47.75% -50% }
   .hero-words { flex-direction: column; align-items: center; text-align: center; bottom: 28px; gap: 18px } .kicker { font-size: 17px; margin-bottom: 6px } h1 { font-size: 40px } .hero-act { justify-items: center; text-align: center; gap: 12px }
   .row { gap: 14px } .row li { width: 270px } .said { font-size: 17px; padding: 14px 18px; min-height: 96px } .row-tools { justify-content: center }
   .story-stage { --t: min(330px, 42svh) } .story-toy { bottom: auto; top: 21svh } .steps li, .steps li:nth-child(n) { left: 24px; right: 24px; width: auto; top: auto; bottom: 5svh; text-align: center; font-size: 19px; translate: 0 18px } .steps li[data-on=true] { translate: 0 0 } .steps strong { font-size: 34px }

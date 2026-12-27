@@ -1,12 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, PauseIcon, PlayIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, PlayIcon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassAccordion, GlassAccordionClose, GlassAccordionContent, GlassAccordionItem, GlassAccordionList, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
 import { CREDITS, FILMS, QUESTIONS, ROW } from './facts'
-import { MOUTH } from './mouth'
-import HERO from './hero.json'
+import TOY from './toy.json'
 
 /* ---------- small helpers ---------- */
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -31,8 +30,8 @@ function useSeen<T extends Element>(ref: RefObject<T | null>, margin = '0px') {
   return seen
 }
 
-/** One switch for everything that moves by itself, and the big player. */
-const Stage = createContext({ moving: true, setMoving: (_: boolean) => {}, open: (_: string) => {} })
+/** Films rest while the big player is open. */
+const Stage = createContext({ moving: true, open: (_: string) => {} })
 
 function Film({ id, playing, muted = true, videoRef, className }: { id: string; playing: boolean; muted?: boolean; videoRef?: RefObject<HTMLVideoElement | null>; className?: string }) {
   const own = useRef<HTMLVideoElement>(null); const ref = videoRef ?? own; const near = useSeen(ref, '400px'); const [ready, setReady] = useState(false)
@@ -47,44 +46,60 @@ function Phone({ children, className = '', style }: { children: ReactNode; class
 }
 const Icon = ({ of }: { of: typeof PlayIcon }) => <HugeiconsIcon icon={of} strokeWidth={2} />
 
-/* ---------- 1. first screen: the toy talks, the phone shows what came out ---------- */
-function Hero() {
-  const { moving, setMoving, open } = useContext(Stage); const still = useStill()
-  const box = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), faces = useRef<(HTMLImageElement | null)[]>([]), rings = useRef<HTMLCanvasElement>(null)
-  const seen = useSeen(box); const [sound, setSound] = useState(false); const on = moving && seen && !still
-
+/* ---------- the toy says hi: one short wave, then it stands still ---------- */
+const HI = 2000
+type Pose = { ratio: number; frames: number; rest: number; arm: { x: number; y: number; w: number; h: number } }
+/** One whole picture, and the waving arm in small ones. Everything is drawn on one canvas, so there are no seams. Calls `tick` while it moves. */
+function Waving({ name, pose, alt, when, still, first, sizes, tick }: { name: string; pose: Pose; alt: string; when: boolean; still: boolean; first?: boolean; sizes: string; tick?: (t: number) => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null), img = useRef<HTMLImageElement>(null), done = useRef(false), [drawn, setDrawn] = useState(false)
   useEffect(() => {
-    if (!on) return
-    let raf = 0, shown = -1, blink = 0, last = 0, level = 0; const c = rings.current!, g = c.getContext('2d')!
-    const size = () => { const r = Math.min(devicePixelRatio, 2); c.width = c.clientWidth * r; c.height = c.clientHeight * r }
-    size(); addEventListener('resize', size)
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick)
-      const m = Number(MOUTH[Math.floor((video.current?.currentTime ?? 0) * 20)] ?? 0)
-      if (now > blink + 3400 + (Math.floor(blink) % 1900)) blink = now
-      const face = now - blink < 130 && m < 3 ? 5 : m
-      if (face !== shown && now - last > 45) { faces.current.forEach((f, i) => f && (f.style.opacity = i === face ? '1' : '0')); shown = face; last = now }
-      level += (m / 4 - level) * .16
-      // Sound leaves the mouth in soft rings that wobble as loud as the voice is.
-      const w = c.width, h = c.height, x = w / 2, y = h / 2, far = Math.hypot(w, h) * .5; g.clearRect(0, 0, w, h)
-      for (let i = 0; i < 13; i++) {
-        const k = ((now / 7600 + i / 13) % 1), r = far * (.2 + k * .8), a = Math.sin(Math.PI * k); if (a < .02) continue
-        g.beginPath(); for (let q = 0; q <= 120; q++) { const t = q / 120 * Math.PI * 2, wob = (Math.sin(t * 9 + i * 1.7 + now / 420) + Math.sin(t * 14 - now / 610 + i)) * r * .012 * (.25 + level * 2.1); const px = x + Math.cos(t) * (r + wob), py = y + Math.sin(t) * (r + wob); q ? g.lineTo(px, py) : g.moveTo(px, py) }
-        g.lineWidth = (3 + 9 * (1 - k)) * (w / 1700 + .3); g.strokeStyle = `rgba(255,255,255,${(a * .62).toFixed(3)})`; g.stroke()
+    if (!when || still || done.current) return
+    let raf = 0, off = false; const small = innerWidth < 760 ? '-s' : '', whole = new Image(), arms = new Image()
+    whole.src = `/toy/${name}${small}.webp`; arms.src = `/toy/${name}-arm${small}.webp`
+    void Promise.all([whole.decode(), arms.decode()]).then(() => {
+      if (off) return
+      const c = canvas.current!, g = c.getContext('2d')!, W = (c.width = whole.naturalWidth), H = (c.height = whole.naturalHeight), w = arms.naturalWidth / pose.frames, h = arms.naturalHeight, x = Math.round(pose.arm.x * W), y = Math.round(pose.arm.y * H); let shown = -1
+      const draw = (n: number) => { if (n === shown) return; shown = n; g.clearRect(x, y, w, h); g.drawImage(arms, n * w, 0, w, h, x, y, w, h) }
+      g.drawImage(whole, 0, 0); draw(pose.rest); setDrawn(true)
+      const start = performance.now() + 350, rest = pose.rest / (pose.frames - 1)
+      const step = (now: number) => {
+        const k = clamp((now - start) / HI); tick?.(now - start)
+        // Three swings that grow out of the resting arm and settle back into it.
+        const much = Math.sin(Math.PI * k) ** .6; draw(Math.round(clamp(rest + much * (.5 - rest + .5 * Math.sin(k * Math.PI * 6))) * (pose.frames - 1)))
+        if (k < 1) raf = requestAnimationFrame(step); else done.current = true
       }
-    }
-    raf = requestAnimationFrame(tick); return () => { cancelAnimationFrame(raf); removeEventListener('resize', size) }
-  }, [on])
-  useEffect(() => { if (!seen) setSound(false) }, [seen])
+      raf = requestAnimationFrame(step)
+    }).catch(() => {})
+    return () => { off = true; cancelAnimationFrame(raf) }
+  }, [when, still, name, pose, tick])
+  return <>
+    <img ref={img} src={`/toy/${name}.webp`} srcSet={`/toy/${name}-s.webp 860w, /toy/${name}.webp 1560w`} sizes={sizes} alt={alt} fetchPriority={first ? 'high' : undefined} loading={first ? undefined : 'lazy'} style={{ opacity: drawn ? 0 : 1 }} />
+    <canvas ref={canvas} aria-hidden style={{ opacity: drawn ? 1 : 0 }} />
+  </>
+}
 
-  const s = HERO.screen, f = HERO.face
+/* ---------- 1. first screen ---------- */
+function Hero() {
+  const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLDivElement>(null), rings = useRef<HTMLCanvasElement>(null); const seen = useSeen(box)
+  // The hi leaves the mouth in soft rings. They come to rest with the arm.
+  const paint = useCallback((ms: number) => {
+    const c = rings.current; if (!c) return; const r = Math.min(devicePixelRatio, 2), w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r); if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
+    const g = c.getContext('2d')!, k0 = clamp(ms / HI), way = HI * (k0 - k0 * k0 / 2) / 5200, loud = Math.sin(Math.PI * k0), x = w / 2, y = h / 2, far = Math.hypot(w, h) * .5; g.clearRect(0, 0, w, h)
+    for (let i = 0; i < 13; i++) {
+      const k = (way + i / 13) % 1, q0 = far * (.2 + k * .8), a = Math.sin(Math.PI * k); if (a < .02) continue
+      g.beginPath(); for (let q = 0; q <= 120; q++) { const t = q / 120 * Math.PI * 2, wob = (Math.sin(t * 9 + i * 1.7 + way * 12) + Math.sin(t * 14 - way * 9 + i)) * q0 * .012 * (.25 + loud); const px = x + Math.cos(t) * (q0 + wob), py = y + Math.sin(t) * (q0 + wob); q ? g.lineTo(px, py) : g.moveTo(px, py) }
+      g.lineWidth = (3 + 9 * (1 - k)) * (w / 1700 + .3); g.strokeStyle = `rgba(255,255,255,${(a * .62).toFixed(3)})`; g.stroke()
+    }
+  }, [])
+  const at = useRef(0); const tick = useCallback((ms: number) => { at.current = Math.max(0, ms); paint(at.current) }, [paint])
+  useEffect(() => { const f = () => paint(at.current); f(); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [paint])
+  const s = TOY.hi.screen
   return (
     <section className="hero" aria-labelledby="h1" ref={box}>
       <canvas ref={rings} className="hero-rings" aria-hidden />
-      <div className="hero-toy" style={{ aspectRatio: HERO.ratio }}>
-        <div className="hero-screen" style={{ left: pct(s.left), top: pct(s.top), width: pct(s.width), height: pct(s.height) }}><Film id="hotdog" playing={moving && seen && (!still || sound)} muted={!sound} videoRef={video} /></div>
-        <img src="/toy/hero.webp" srcSet="/toy/hero-s.webp 860w, /toy/hero.webp 1560w" sizes="(max-width: 760px) 120vw, 980px" alt="Yappy, a blue fluffy toy with a big open mouth, holding a phone that plays a finished video" fetchPriority="high" />
-        {[0, 1, 2, 3, 4, 5].map((i) => <img key={i} ref={(e) => { faces.current[i] = e }} src={`/toy/face${i}.webp`} srcSet={`/toy/face${i}-s.webp 380w, /toy/face${i}.webp 690w`} sizes="(max-width: 760px) 50vw, 430px" alt="" aria-hidden className="hero-face" style={{ left: pct(f.left), top: pct(f.top), width: pct(f.width), height: pct(f.height), opacity: 0 }} />)}
+      <div className="hero-toy" style={{ aspectRatio: TOY.hi.ratio }}>
+        <div className="hero-screen" style={{ left: pct(s.left), top: pct(s.top), width: pct(s.width), height: pct(s.height) }}><Film id="hotdog" playing={moving && seen && !still} /></div>
+        <Waving name="hi" pose={TOY.hi} first when={seen} still={still} tick={tick} sizes="(max-width: 760px) 120vw, 980px" alt="Yappy, a blue fluffy toy, waves and holds a phone that plays a finished video" />
       </div>
       <div className="hero-words wrap">
         <div>
@@ -95,10 +110,6 @@ function Hero() {
           <p>Coming soon to iPhone and Android</p>
           <GlassButton size="xl" material="tinted" className="main" icon={<Icon of={PlayIcon} />} iconPosition="start" onClick={() => open('hotdog')}>Watch a video</GlassButton>
         </div>
-      </div>
-      <div className="hero-tools">
-        <GlassButton size="lg" className="round" aria-label={sound ? 'Turn the sound off' : 'Turn the sound on'} icon={<Icon of={sound ? VolumeHighIcon : VolumeOffIcon} />} onClick={() => { setMoving(true); setSound(!sound) }} />
-        {!still && <GlassButton size="lg" className="round" aria-label={moving ? 'Stop everything that moves' : 'Let everything move again'} icon={<Icon of={moving ? PauseIcon : PlayIcon} />} onClick={() => setMoving(!moving)} />}
       </div>
     </section>
   )
@@ -164,7 +175,7 @@ function Story() {
   }, [near, still])
   return (
     <section className="story" id="how" aria-labelledby="how-h" ref={box}>
-      <div className="story-stage" ref={stage} data-step={step} data-moving={moving && seen}>
+      <div className="story-stage" ref={stage} data-step={step}>
         <h2 id="how-h" className="story-h">Talking is the whole job.</h2>
         <canvas ref={toy} className="story-toy" width={900} height={900} role="img" aria-label="Yappy turning to follow what happens to the voice note" />
         <div className="wave" aria-hidden>{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--h': .2 + .8 * Math.abs(Math.sin(i * 1.7) * Math.sin(i * .43 + 1)), '--i': i } as CSSProperties} />)}</div>
@@ -277,16 +288,15 @@ const Asked = () => (
 
 /* ---------- 9. goodbye ---------- */
 function Bye() {
-  const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLElement>(null); const seen = useSeen(box, '200px'); const [n, setN] = useState(3)
-  useEffect(() => { if (!seen || !moving || still) return; let raf = 0; const f = (t: number) => { raf = requestAnimationFrame(f); const k = t / 1000 % 3.4; setN(k < 1.9 ? Math.round(3 - 3 * Math.cos(k / 1.9 * Math.PI * 6)) : 0) }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf) }, [seen, moving, still])
+  const { open } = useContext(Stage); const still = useStill(); const toy = useRef<HTMLDivElement>(null); const seen = useSeen(toy, '0px 0px -45% 0px')
   return (
-    <section className="bye" aria-labelledby="bye-h" ref={box}>
+    <section className="bye" aria-labelledby="bye-h">
       <div className="wrap">
         <h2 id="bye-h">Say&nbsp;something.</h2>
         <p>Yappy.mov is coming soon to iPhone and Android.</p>
         <GlassButton size="xl" material="tinted" className="main" icon={<Icon of={PlayIcon} />} iconPosition="start" onClick={() => open('cartoon')}>Watch one more</GlassButton>
       </div>
-      <div className="bye-toy" role="img" aria-label="Yappy waving goodbye">{seen && Array.from({ length: 7 }, (_, i) => <img key={i} src={`/toy/wave${i}.webp`} alt="" style={{ opacity: i === n ? 1 : 0 }} />)}</div>
+      <div className="bye-toy" ref={toy}><Waving name="ciao" pose={TOY.ciao} when={seen} still={still} sizes="(max-width: 760px) 92vw, 600px" alt="Yappy waving goodbye" /></div>
     </section>
   )
 }
@@ -303,8 +313,8 @@ function Player({ id, close }: { id: string | null; close: () => void }) {
 }
 
 export function App() {
-  const [moving, setMoving] = useState(true), [film, setFilm] = useState<string | null>(null)
-  const stage = useMemo(() => ({ moving: moving && !film, setMoving, open: setFilm }), [moving, film])
+  const [film, setFilm] = useState<string | null>(null)
+  const stage = useMemo(() => ({ moving: !film, open: setFilm }), [film])
   return (
     <Stage.Provider value={stage}>
       <a className="skip" href="#main">Skip to the content</a>

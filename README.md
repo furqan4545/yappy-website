@@ -21,7 +21,6 @@ npm run dev
 - `src/App.tsx`: every section, from the talking toy to the scene that stays while you scroll
 - `src/facts.ts`: the videos, the questions and the credits
 - `src/index.css`: all colours and sizes
-- `src/mouth.ts`: how far Yappy's mouth is open, 20 times a second, made from the loudness of the voice
 - `tools-assets.py`: turns the 3D pictures of the toy into the light files the page loads
 
 ## Licence
