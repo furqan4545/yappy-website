@@ -323,7 +323,7 @@ export function App() {
         <nav aria-label="Page"><a href="#videos">Videos</a><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
       </header>
       <main id="main"><span id="top" /><Hero /><Films /><Story /><Closer /><Looks /><Night /><Plain /><Asked /><Bye /></main>
-      <footer><div className="wrap"><p>© 2026 Yappy.mov. Videos are made with Claude, by Anthropic.</p><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
+      <footer><div className="wrap"><p>© 2026 Epoxlab, LLC. Videos are made with Claude, by Anthropic.</p><nav className="legal" aria-label="Help and legal"><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
       <Player id={film} close={() => setFilm(null)} />
     </Stage.Provider>
   )

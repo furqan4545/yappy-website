@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | Yappy.mov</title>
+<meta name="description" content="Where your voice, your photos and your videos go when Yappy.mov makes a video.">
+<link rel="canonical" href="https://yappy.mov/privacy">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{--fur:#1f49f0;--sun:#ffd93b;--paper:#fff;--mist:#eef2ff;--ink:#10143a;--soft:#565d80;--face:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--face);letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+.in{width:min(42rem,100% - 3rem);margin-inline:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:min(1260px,100% - 3rem);margin-inline:auto;padding-block:1.125rem}
+.brand{display:inline-flex;align-items:center;gap:.625rem;min-height:2.75rem;font-size:1.1875rem;font-weight:600;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.brand img{border-radius:9px}
+nav{display:flex;gap:.25rem}
+nav a{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.75rem;border-radius:12px;font-size:.9375rem;color:inherit;text-decoration:none}
+nav a[aria-current]{background:rgb(16 20 58/.08)}
+@media (hover:hover){nav a:hover{background:rgb(16 20 58/.08)}}
+main{padding-block:2.5rem 5rem}
+h1,h2,h3{font-weight:500;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.125rem,4vw,3rem);line-height:1.08;letter-spacing:-.024em}
+h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.018em;margin-top:3rem}
+h3{font-size:1.0625rem;line-height:1.4;margin-top:1.75rem}
+p,ul{margin:.75rem 0 0}
+p,li{text-wrap:pretty}
+ul{padding-left:1.25rem}
+li{margin-top:.625rem}
+li::marker{color:var(--fur)}
+strong{font-weight:600}
+main a{color:var(--fur);text-underline-offset:.18em}
+.when{color:var(--soft);font-size:.9375rem}
+.top{background:var(--sun)}
+.hello{display:grid;grid-template-columns:1fr 15rem;align-items:end;gap:2rem;padding-top:1.5rem}
+.hello div{padding-bottom:3rem}
+.hello p{max-width:26rem}
+.hello img{display:block;width:100%;height:auto}
+.mail{display:inline-flex;align-items:center;min-height:3.25rem;margin-top:1.5rem;padding-inline:1.5rem;border-radius:999px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none;transition:scale .16s cubic-bezier(.23,1,.32,1)}
+.mail:active{scale:.97}
+:focus-visible{outline:3px solid var(--fur);outline-offset:4px;border-radius:12px}
+footer{background:var(--mist);border-top:1px solid #d3dbfb;color:var(--soft);font-size:.8125rem;padding-block:1.75rem 2.25rem}
+footer p{margin:0}
+footer p+p{margin-top:.25rem}
+@media (max-width:640px){.hello{grid-template-columns:1fr;gap:0}.hello div{padding-bottom:1.5rem}.hello img{width:13rem;margin-inline:auto}nav a{padding-inline:.5rem}}
+@media (prefers-reduced-motion:reduce){.mail{transition:none}}</style>
+</head>
+<body>
+<div>
+<header class="bar"><a class="brand" href="/"><img src="/icon-96.webp" width="34" height="34" alt="">Yappy.mov</a><nav aria-label="Help and legal"><a href="/support">Support</a><a href="/privacy" aria-current="page">Privacy</a><a href="/terms">Terms</a></nav></header>
+</div>
+<main class="in">
+<h1>Yappy.mov privacy</h1>
+<p class="when">Last changed: 28 December 2026</p>
+<p>You talk, Yappy.mov makes a video. This page says where your voice, your photos and your videos go on the way. There are no ads in the app, nobody follows what you do in it, and we never sell anything about you.</p>
+<h2>When your own computer makes the video</h2>
+<p>You need no account and we receive nothing. Not your recording, not your words, not your video.</p>
+<ul>
+<li><strong>Your computer</strong> gets the recording and the photos and videos you add. They are deleted from it 7 days after the video was made. The finished video stays there until you delete it in the app.</li>
+<li><strong>Claude, made by Anthropic</strong>, gets the words you said, notes about how you sounded (louder, slower, happier), and still pictures of the scenes to check them. The recording itself is never sent to Claude. If you add your own photos, or stills of your own videos, Claude sees those too, to know where they fit. This happens under your own Claude account and its settings.</li>
+<li><strong>Away from your Wi-Fi</strong>, everything between your phone and your computer passes through Cloudflare. To find your computer again, a locked note with its address is left on ntfy.sh. Only your phone can open it. You can turn this off on your computer.</li>
+<li><strong>To show real things</strong>, your computer looks up what you talk about on the web: the names of brands, people and places, and the page addresses that are in your note. It opens those pages, searches Google and DuckDuckGo, and gets facts and pictures from Wikipedia, Wikidata, Wikimedia Commons and Simple Icons. When a page is shown being used, words that fit your note are typed into it. These sites see those words and your computer’s internet address, like with any website. They never get your recording.</li>
+<li><strong>For real clips</strong>, your computer sends a few search words to Wikimedia Commons, for example “rainy street”, and fetches clips from there, from the Internet Archive and from ISO Republic. Those sites see its internet address, like with any website.</li>
+<li><strong>To tell you a video is ready</strong> while the app is closed, a short message with the video’s title goes through Expo and then Apple or Google.</li>
+</ul>
+<h2>Your cloned voice</h2>
+<p>With “Use my cloned voice” on, AI says your words again in your own voice, clean like in a studio. This needs a copy of your voice.</p>
+<ul>
+<li><strong>It is only made after you say yes.</strong> It is made once, from a piece of your recording of up to 25 seconds, and it only speaks your own videos. Say no, or turn on “Keep my original voice”, and your videos use your real recording. It is cleaned and cut on your computer.</li>
+<li><strong>With VoiceStudio on your computer</strong>, the copy and that piece of recording stay on your computer. Nothing about your voice is sent anywhere.</li>
+<li><strong>With Fish Audio</strong>, if your computer has a key for it, that piece of your recording and the words of every video go to a company called Fish Audio, which makes the copy and speaks the words. The copy is kept private there, under the account the key belongs to. The app tells you before you say yes.</li>
+<li><strong>You can delete it any time</strong> in Settings, Cloned voice. The copy and the piece of recording are deleted from your computer, and the copy from Fish Audio too. A voice you had already made in VoiceStudio yourself stays there.</li>
+<li><strong>Only record your own voice.</strong> Don’t make a copy of somebody else’s.</li>
+</ul>
+<p>Our own studio, the one you pay for, doesn’t make copies of voices.</p>
+<h2>Your B-roll folder</h2>
+<p>With Use my B-roll on, Claude may pick from your own pictures and videos in one folder on your computer.</p>
+<ul>
+<li><strong>It is off until you turn it on.</strong> The app shows you which folder it is first. Another folder can only be chosen on the computer itself.</li>
+<li><strong>Your files stay on your computer.</strong> They are only read, never changed, moved or deleted. A piece that is used becomes part of your video, and the copy made for that is deleted from your computer 7 days after the video was made.</li>
+<li><strong>Claude gets small still pictures</strong> of everything in the folder, with the file names, to know what each one shows. It writes one line about each. Those lines are kept on your computer, so every file is only looked at once. This happens under your own Claude account and its settings.</li>
+<li><strong>Private things are left out</strong> when Claude recognises them, such as identity papers, bank cards and private messages. It can miss one, so don’t keep them in this folder.</li>
+<li><strong>Other people</strong> in your pictures and videos should be fine with being in a video you share.</li>
+</ul>
+<p>Our own studio, the one you pay for, has no such folder.</p>
+<h2>When our studio makes the video</h2>
+<p>Our studio isn’t open yet, so today none of this happens. Once it is open, you sign in with Apple or Google, because we need to know whose videos are whose.</p>
+<ul>
+<li><strong>We keep</strong> the number Apple or Google gives us for you, your email address if you share it, and a list of what you bought and used.</li>
+<li><strong>We get</strong> your recording and the photos and videos you add. We delete the recording and what you added as soon as the video is finished, or after 7 days if it didn’t work. We delete the finished video from our computers after 7 days. The copy on your phone stays.</li>
+<li><strong>Claude, made by Anthropic</strong>, gets the same as above, under our account. Anthropic doesn’t use it to train Claude, and normally deletes it within 30 days. It keeps longer what breaks its rules, or what the law makes it keep.</li>
+<li><strong>Apple or Google</strong> take the payment. We never see your card. <strong>RevenueCat</strong> tells us what was bought, under a random number.</li>
+<li>The names, page addresses and search words from your note go to the same websites as above, from our server. The “ready” message goes the same way too.</li>
+</ul>
+<h2>On your phone</h2>
+<p>Your recordings and videos stay in the app until you delete them there, or delete the app. The microphone is only on while you record. The app only sees the photos you pick.</p>
+<h2>Deleting</h2>
+<p><strong>Settings, Delete account</strong> removes your account, your sign-in and every video on our computers right away. The list of what was bought stays under a random number that belongs to nobody, because we have to be able to explain our books.</p>
+<p>Deleting a video in the app also deletes it from the computer that made it. If that computer is off, it happens as soon as it is back.</p>
+<h2>Reporting a video</h2>
+<p>Report opens an email to us. We get what you write in it, and your email address. Not the video.</p>
+<h2>The companies named here</h2>
+<p>Each of them gets only what is written on this page, and only to do its part. What they do with it is written on their own privacy pages.</p>
+<h2>Taking back your yes</h2>
+<ul>
+<li><strong>Settings, Disconnect this computer:</strong> nothing is sent there any more.</li>
+<li><strong>Settings, Delete cloned voice:</strong> the copy of your voice is deleted.</li>
+<li><strong>Settings of your phone:</strong> you can turn off the microphone, the camera and messages for Yappy.mov at any time.</li>
+</ul>
+<h2>Children</h2>
+<p>Yappy.mov isn’t made for children under 13.</p>
+<h2>Questions</h2>
+<p>Write to <a href="mailto:ali@yappy.mov">ali@yappy.mov</a>. We are Epoxlab, LLC, 131 Continental Dr, Suite 305, Newark, DE 19713, USA. If this page changes in a way that matters, the app tells you before you make the next video.</p>
+</main>
+<footer><div class="in"><p>© 2026 Epoxlab, LLC</p><p>131 Continental Dr, Suite 305, Newark, DE 19713, USA</p></div></footer>
+</body>
+</html>
