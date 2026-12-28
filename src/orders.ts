@@ -42,8 +42,8 @@ export const credits = (dollars: number) => ask<{ pay: string }>('POST', '/v1/cr
 
 const put = (path: string, piece: Blob, moved: (bytes: number) => void) => new Promise<void>((ok, no) => {
   const x = new XMLHttpRequest(); x.open('PUT', DESK + path); x.setRequestHeader('authorization', `Bearer ${key.get()}`)
-  // A line that went dead says nothing at all. After a minute of silence this piece counts as lost.
-  let quiet = 0; const heard = () => { clearTimeout(quiet); quiet = window.setTimeout(() => x.abort(), 60_000) }
+  // A line that went dead says nothing at all. After 20 seconds of silence this piece counts as lost and is sent again.
+  let quiet = 0; const heard = () => { clearTimeout(quiet); quiet = window.setTimeout(() => x.abort(), 20_000) }
   x.upload.onprogress = (e) => { heard(); moved(e.loaded) }; x.onloadend = () => clearTimeout(quiet); x.onerror = x.onabort = () => no(new Lost())
   x.onload = () => { if (x.status === 200) return ok(); if (x.status === 401) { key.drop(); return no(new SignedOut()) } let y = {}; try { y = JSON.parse(x.responseText) } catch { /* not ours */ } no(refusal(y, x.status)) }
   heard(); x.send(piece)
