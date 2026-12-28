@@ -13,11 +13,12 @@ export const ROW = ['hotdog', 'lake', 'cartoon', 'shopify', 'pencil', 'coffee', 
 
 export const QUESTIONS = [
   { id: 'what', q: 'What is Yappy.mov?', a: 'An app that turns a voice note into a finished video. You record yourself talking, and it does the editing: the cuts, captions, pictures, music and sounds.' },
-  { id: 'edit', q: 'Do I need to know how to edit?', a: 'No. You talk and press send. If you like, you can pick a look or add your own photos and videos first.' },
-  { id: 'time', q: 'How long does a video take?', a: 'Real clips take a few minutes. Drawn and 3D videos take about 10 to 15. A big explainer takes about half an hour. You can close the app while you wait.' },
-  { id: 'need', q: 'What do I need to use it for free?', a: 'A Mac with an Apple chip, macOS 13 or newer, and your own paid Claude plan. Your Mac makes the videos, so leave it on.' },
+  { id: 'edit', q: 'Do I need to know how to edit?', a: 'No. You just talk. In the app you can pick a look or add your own photos and videos first. When we make the video for you, write down the look you like.' },
+  { id: 'order', q: 'Can you make the video for me?', a: 'Yes. Record your voice at yappy.mov/make or upload a recording. Then sign in with Google and buy credits: $1 for 60 seconds, minimum $3. Your recording can be as long as you like. If it is longer than your credits, we cut the video down to what you paid for. Your video goes in our queue, and we email it to you when it is ready. Credits you don’t use stay in your account for your next video.' },
+  { id: 'time', q: 'How long does a video take on my Mac?', a: 'Real clips take a few minutes. Drawn and 3D videos take about 10 to 15. A big explainer takes about half an hour. You can close the app while you wait.' },
+  { id: 'need', q: 'What do I need to use it for free?', a: 'A Mac with an Apple chip, macOS 13 or newer, our free Mac app, and your own paid Claude plan. On the Mac you can choose ChatGPT (Plus or higher) or DeepSeek instead. Your Mac makes the videos, so leave it on.' },
   { id: 'mine', q: 'Can I post the videos anywhere?', a: 'Yes. Your videos are yours. The music and sounds are free to use, for business too. Some clips and photos ask you to name who made them, and logos still belong to their companies.' },
-  { id: 'when', q: 'When can I get it?', a: 'It is being tested right now. It is coming to iPhone and Android.' },
+  { id: 'when', q: 'When can I get the app?', a: 'It is being tested right now. It is coming to iPhone and Android. Until then you can order a video at yappy.mov/make.' },
 ]
 
 export const CREDITS = [

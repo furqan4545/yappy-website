@@ -1,6 +1,6 @@
 // Puts the finished page into the HTML, so that it can be read before any script runs.
 import { readFileSync, writeFileSync, rmSync } from 'node:fs'
-const { render } = await import('./.ssr/server.js')
+const { render, renderMake } = await import('./.ssr/server.js')
 const facts = await import('./.ssr/facts.js').catch(() => null)
 const page = readFileSync('dist/index.html', 'utf8')
 const { QUESTIONS } = facts ?? (await import('./src/facts.ts'))
@@ -9,5 +9,6 @@ const data = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: QUESTIONS.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) },
 ]
 writeFileSync('dist/index.html', page.replace('<!--app-->', render()).replace('<!--data-->', data.map(d => `<script type="application/ld+json">${JSON.stringify(d)}</script>`).join('')))
+writeFileSync('dist/make.html', readFileSync('dist/make.html', 'utf8').replace('<!--app-->', renderMake()))
 rmSync('.ssr', { recursive: true, force: true })
-console.log('page written')
+console.log('pages written')

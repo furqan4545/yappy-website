@@ -18,7 +18,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 va
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:min(1260px,100% - 3rem);margin-inline:auto;padding-block:1.125rem}
 .brand{display:inline-flex;align-items:center;gap:.625rem;min-height:2.75rem;font-size:1.1875rem;font-weight:600;letter-spacing:-.02em;color:inherit;text-decoration:none}
 .brand img{border-radius:9px}
-nav{display:flex;gap:.25rem}
+nav{display:flex;gap:.25rem;white-space:nowrap}
 nav a{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.75rem;border-radius:12px;font-size:.9375rem;color:inherit;text-decoration:none}
 nav a[aria-current]{background:rgb(16 20 58/.08)}
 @media (hover:hover){nav a:hover{background:rgb(16 20 58/.08)}}
@@ -36,6 +36,7 @@ strong{font-weight:600}
 main a{color:var(--fur);text-underline-offset:.18em}
 .when{color:var(--soft);font-size:.9375rem}
 .top{background:var(--sun)}
+.top .when{color:var(--ink)}
 .hello{display:grid;grid-template-columns:1fr 15rem;align-items:end;gap:2rem;padding-top:1.5rem}
 .hello div{padding-bottom:3rem}
 .hello p{max-width:26rem}
@@ -46,7 +47,7 @@ main a{color:var(--fur);text-underline-offset:.18em}
 footer{background:var(--mist);border-top:1px solid #d3dbfb;color:var(--soft);font-size:.8125rem;padding-block:1.75rem 2.25rem}
 footer p{margin:0}
 footer p+p{margin-top:.25rem}
-@media (max-width:640px){.hello{grid-template-columns:1fr;gap:0}.hello div{padding-bottom:1.5rem}.hello img{width:13rem;margin-inline:auto}nav a{padding-inline:.5rem}}
+@media (max-width:640px){.hello{grid-template-columns:1fr;gap:0}.hello div{padding-bottom:1.5rem}.hello img{width:13rem;margin-inline:auto}nav a{padding-inline:.5rem}nav{gap:0}.bar{width:calc(100% - 2rem);gap:.5rem}.brand{font-size:0;gap:0}}
 @media (prefers-reduced-motion:reduce){.mail{transition:none}}</style>
 </head>
 <body>
@@ -55,16 +56,29 @@ footer p+p{margin-top:.25rem}
 <div class="hello in"><div><h1>How can we help?</h1><p>Look below first. If your question isn’t there, write to us.</p><a class="mail" href="mailto:ali@yappy.mov">ali@yappy.mov</a></div><img src="/toy/ciao-s.webp" width="700" height="671" alt="Yappy, a blue fluffy toy, waves"></div>
 </div>
 <main class="in">
-<h2 style="margin-top:0">Getting started</h2>
+<h2 style="margin-top:0">Videos you order from us</h2>
+<h3>Where is my video?</h3>
+<p>In our queue. We email it to the address of your Google account when it is ready. Please look in your spam folder too.</p>
+<h3>Where do I see my credits?</h3>
+<p>Go to <a href="/make">yappy.mov/make</a> and sign in with Google. You see your credits, orders and payments there, on any device. The finished videos come by email. If they are missing, check that you used the same Google account as when you bought them.</p>
+<h3>Can my recording be longer than my credits?</h3>
+<p>Yes. Your recording can be as long as you like. If it is longer than your credits, we use all the credits you have left and cut the video down to what you paid for.</p>
+<h3>I want my money back</h3>
+<p>Write to <a href="mailto:ali@yappy.mov">ali@yappy.mov</a>. Tell us the email address of your Google account and the day you paid.</p>
+<h2>The app on your phone and Mac</h2>
 <h3>What do I need?</h3>
-<p>A Mac with an Apple chip and macOS 13 or newer, Yappy running on it, and your own paid Claude plan with Claude Code signed in. Your Mac makes the videos, so leave it on.</p>
+<p>A Mac with an Apple chip and macOS 13 or newer, our free Mac app Yappy, and your own paid Claude plan. In the settings of the Mac app you can choose ChatGPT (Plus or higher) or DeepSeek instead. Your Mac makes the videos, so leave it on.</p>
+<h3>Which AI makes my videos?</h3>
+<p>Claude Opus 5.6, unless you choose another one. Open Yappy on your Mac, then Settings, then AI Model. Press Test there to see whether a model works with your account.</p>
+<h3>Why does the Mac app download so much?</h3>
+<p>It gets its tools once: what understands your voice, draws the pictures, and makes and checks the sound. It shows the size before it starts, and you can connect your phone while it runs.</p>
 <h3>How do I connect my phone?</h3>
 <p>Open Yappy on your Mac. It shows a code. Scan it with the app, once. After that you can record from anywhere.</p>
 <h2>When something doesn’t work</h2>
 <h3>The app can’t reach my Mac</h3>
 <p>Check that the Mac is awake, online, and that Yappy is open. If it still doesn’t work, open Settings in the app and scan the code again. Your recording is safe on your phone, and is sent as soon as the Mac is back.</p>
 <h3>It says Claude is signed out</h3>
-<p>Open Yappy on your Mac and press Sign in.</p>
+<p>Open Yappy on your Mac and press Sign In.</p>
 <h3>It says Claude has hit its limit</h3>
 <p>That is the limit of your own Claude plan. Try again when it resets.</p>
 <h3>A video failed</h3>

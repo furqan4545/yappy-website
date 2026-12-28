@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, PlayIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, ArrowRight01Icon, PlayIcon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassAccordion, GlassAccordionClose, GlassAccordionContent, GlassAccordionItem, GlassAccordionList, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
 import { CREDITS, FILMS, QUESTIONS, ROW } from './facts'
+import { Player } from './Player'
+import { HI, Waving, useStill } from './Toy'
 import TOY from './toy.json'
 
 /* ---------- small helpers ---------- */
@@ -14,11 +16,6 @@ const ease = (v: number) => { const k = clamp(v); return k * k * (3 - 2 * k) }
 const ramp = (v: number, a: number, b: number) => ease((v - a) / (b - a))
 const pct = (v: number) => `${(v * 100).toFixed(3)}%`
 
-function useStill() {
-  const [still, set] = useState(false)
-  useEffect(() => { const q = matchMedia('(prefers-reduced-motion: reduce)'); const f = () => set(q.matches); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, [])
-  return still
-}
 function useNarrow() {
   const [narrow, set] = useState(false)
   useEffect(() => { const q = matchMedia('(max-width: 760px)'); const f = () => set(q.matches); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, [])
@@ -45,38 +42,6 @@ function Phone({ children, className = '', style }: { children: ReactNode; class
   return <div className={`phone ${className}`} style={style}><div className="phone-screen">{children}</div></div>
 }
 const Icon = ({ of }: { of: typeof PlayIcon }) => <HugeiconsIcon icon={of} strokeWidth={2} />
-
-/* ---------- the toy says hi: one short wave, then it stands still ---------- */
-const HI = 2000
-type Pose = { ratio: number; frames: number; rest: number; arm: { x: number; y: number; w: number; h: number } }
-/** One whole picture, and the waving arm in small ones. Everything is drawn on one canvas, so there are no seams. Calls `tick` while it moves. */
-function Waving({ name, pose, alt, when, still, first, sizes, tick }: { name: string; pose: Pose; alt: string; when: boolean; still: boolean; first?: boolean; sizes: string; tick?: (t: number) => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null), img = useRef<HTMLImageElement>(null), done = useRef(false), [drawn, setDrawn] = useState(false)
-  useEffect(() => {
-    if (!when || still || done.current) return
-    let raf = 0, off = false; const small = innerWidth < 760 ? '-s' : '', whole = new Image(), arms = new Image()
-    whole.src = `/toy/${name}${small}.webp`; arms.src = `/toy/${name}-arm${small}.webp`
-    void Promise.all([whole.decode(), arms.decode()]).then(() => {
-      if (off) return
-      const c = canvas.current!, g = c.getContext('2d')!, W = (c.width = whole.naturalWidth), H = (c.height = whole.naturalHeight), w = arms.naturalWidth / pose.frames, h = arms.naturalHeight, x = Math.round(pose.arm.x * W), y = Math.round(pose.arm.y * H); let shown = -1
-      const draw = (n: number) => { if (n === shown) return; shown = n; g.clearRect(x, y, w, h); g.drawImage(arms, n * w, 0, w, h, x, y, w, h) }
-      g.drawImage(whole, 0, 0); draw(pose.rest); setDrawn(true)
-      const start = performance.now() + 350, rest = pose.rest / (pose.frames - 1)
-      const step = (now: number) => {
-        const k = clamp((now - start) / HI); tick?.(now - start)
-        // Three swings that grow out of the resting arm and settle back into it.
-        const much = Math.sin(Math.PI * k) ** .6; draw(Math.round(clamp(rest + much * (.5 - rest + .5 * Math.sin(k * Math.PI * 6))) * (pose.frames - 1)))
-        if (k < 1) raf = requestAnimationFrame(step); else done.current = true
-      }
-      raf = requestAnimationFrame(step)
-    }).catch(() => {})
-    return () => { off = true; cancelAnimationFrame(raf) }
-  }, [when, still, name, pose, tick])
-  return <>
-    <img ref={img} src={`/toy/${name}.webp`} srcSet={`/toy/${name}-s.webp 860w, /toy/${name}.webp 1560w`} sizes={sizes} alt={alt} fetchPriority={first ? 'high' : undefined} loading={first ? undefined : 'lazy'} style={{ opacity: drawn ? 0 : 1 }} />
-    <canvas ref={canvas} aria-hidden style={{ opacity: drawn ? 1 : 0 }} />
-  </>
-}
 
 /* ---------- 1. first screen ---------- */
 function Hero() {
@@ -107,8 +72,8 @@ function Hero() {
           <h1 id="h1">Yap at your phone. Get&nbsp;a&nbsp;video back.</h1>
         </div>
         <div className="hero-act">
-          <p>Coming soon to iPhone and Android</p>
-          <GlassButton size="xl" material="tinted" className="main" icon={<Icon of={PlayIcon} />} iconPosition="start" onClick={() => open('hotdog')}>Watch a video</GlassButton>
+          <p>$1 for 60 seconds. iPhone and Android app coming soon.</p>
+          <div className="pair"><button type="button" className="second" onClick={() => open('hotdog')}><Icon of={PlayIcon} />Watch one</button><GlassButton asChild size="xl" material="tinted" className="main"><a href="/make">Make a video</a></GlassButton></div>
         </div>
       </div>
     </section>
@@ -147,7 +112,7 @@ function Films() {
 const TURNS = 25
 const WORDS = ['why', 'the', 'hot dog', 'still costs', '$1.50']
 const STEPS = [
-  { b: 'You talk.', t: 'About anything, for up to ten minutes. Say “um”. Lose your thread. Start again.' },
+  { b: 'You talk.', t: 'About anything. Say “um”. Lose your thread. Start again.' },
   { b: 'It edits.', t: 'The ums and long pauses go. Your best words become captions, and pictures, music and sounds land right on them.' },
   { b: 'You post.', t: 'A finished vertical video comes back to your phone. Watch it, save it, share it.' },
 ]
@@ -196,7 +161,7 @@ const PARTS = [
   { id: 'captions', film: 'pencil', title: 'Captions', text: 'Every word on the screen, exactly when you say it.' },
   { id: 'pictures', film: 'hotdog', title: 'Pictures', text: 'Real pages, logos and clips of the things you talk about. Or drawings and little 3D worlds made for your words.' },
   { id: 'music', film: 'lake', title: 'Music and sounds', text: 'It listens to how you feel and picks music for that mood. Every sound is free to use, for business too.' },
-  { id: 'photos', film: 'cartoon', title: 'Your own photos', text: 'Add photos and videos from your phone, and they are cut in where they fit.' },
+  { id: 'photos', film: 'cartoon', title: 'Your own photos', text: 'In the app, add photos and videos from your phone, and they are cut in where they fit.' },
 ]
 function Closer() {
   const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLElement>(null); const seen = useSeen(box, '-10% 0px'); const [on, setOn] = useState<string[]>([]); const [film, setFilm] = useState('lake')
@@ -252,8 +217,8 @@ const Night = () => (
       <h2 id="night-h">Now go do something&nbsp;else.</h2>
       <ul>
         <li><strong>Send it and leave.</strong> You can close the app. The work goes on without you.</li>
-        <li><strong>Give it a while.</strong> Real clips take a few minutes, drawn videos about 15, big explainers about half an hour.</li>
-        <li><strong>Get a ping.</strong> Your phone tells you when the video is ready.</li>
+        <li><strong>Give it a while.</strong> On your own Mac, real clips take a few minutes, drawn videos about 15, big explainers about half an hour.</li>
+        <li><strong>Get a ping.</strong> Your phone tells you when the video is ready. If we make it, you get an email.</li>
       </ul>
     </div>
   </section>
@@ -266,8 +231,8 @@ const Plain = () => (
       <div className="head"><h2 id="plain-h">Free if you have a&nbsp;Mac and Claude.</h2></div>
       <ul className="three">
         <li><h3>$0 on your own Mac</h3><p>Your Mac makes the videos with your own Claude plan. No account, and nothing to pay us.</p></li>
-        <li><h3>$1 if we make it</h3><p>No Mac? Our studio will make the video for a dollar. You pay per video, with no subscription. 3D and the studio voice only work on your own Mac.</p></li>
-        <li><h3>Your voice stays yours</h3><p>When your own Mac makes the video, we never get your recording, your words or your video. Claude reads your words and sees the photos you add, under your own Claude plan. It never gets the recording.</p></li>
+        <li><h3>$1 for 60 seconds if we make it</h3><p>No Mac? Record your voice here and we make the video for you. Minimum $3 in credits, which is 180 seconds. No subscription. <a href="/make">Make a video</a></p></li>
+        <li><h3>Your voice stays yours</h3><p>When your own Mac makes the video, we never get your recording, your words or your video. Claude reads your words and sees the photos you add, under your own Claude plan. It never gets the recording. When we make it, we delete your recording 30 days after we send you the video.</p></li>
       </ul>
     </div>
   </section>
@@ -293,22 +258,11 @@ function Bye() {
     <section className="bye" aria-labelledby="bye-h">
       <div className="wrap">
         <h2 id="bye-h">Say&nbsp;something.</h2>
-        <p>Yappy.mov is coming soon to iPhone and Android.</p>
-        <GlassButton size="xl" material="tinted" className="main" icon={<Icon of={PlayIcon} />} iconPosition="start" onClick={() => open('cartoon')}>Watch one more</GlassButton>
+        <p>Record it here, and we make the video. $1 for 60 seconds, minimum $3.</p>
+        <div className="pair"><button type="button" className="second" onClick={() => open('cartoon')}><Icon of={PlayIcon} />Watch one</button><GlassButton asChild size="xl" material="tinted" className="main"><a href="/make">Make a video</a></GlassButton></div>
       </div>
       <div className="bye-toy" ref={toy}><Waving name="ciao" pose={TOY.ciao} when={seen} still={still} sizes="(max-width: 760px) 92vw, 600px" alt="Yappy waving goodbye" /></div>
     </section>
-  )
-}
-
-/* ---------- the big player ---------- */
-function Player({ id, close }: { id: string | null; close: () => void }) {
-  const box = useRef<HTMLDialogElement>(null)
-  useEffect(() => { const d = box.current!; if (id && !d.open) d.showModal(); if (!id && d.open) d.close() }, [id])
-  return (
-    <dialog ref={box} className="player" onClose={close} onClick={(e) => { if (e.target === e.currentTarget) close() }} aria-label="Video">
-      {id && <><video src={`/films/${id}.mp4`} poster={`/films/${id}.webp`} controls autoPlay playsInline aria-label={`${FILMS[id].look} video made from the voice note “${FILMS[id].said}”`} /><GlassButton size="lg" className="round close" aria-label="Close the video" icon={<Icon of={Cancel01Icon} />} onClick={close} /></>}
-    </dialog>
   )
 }
 
@@ -323,7 +277,7 @@ export function App() {
         <nav aria-label="Page"><a href="#videos">Videos</a><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
       </header>
       <main id="main"><span id="top" /><Hero /><Films /><Story /><Closer /><Looks /><Night /><Plain /><Asked /><Bye /></main>
-      <footer><div className="wrap"><p>© 2026 Epoxlab, LLC. Videos are made with Claude, by Anthropic.</p><nav className="legal" aria-label="Help and legal"><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
+      <footer><div className="wrap"><p>© 2026 Epoxlab, LLC. Videos are made with Claude, or the model you choose on your Mac.</p><nav className="legal" aria-label="Help and legal"><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
       <Player id={film} close={() => setFilm(null)} />
     </Stage.Provider>
   )

@@ -4,8 +4,8 @@ The website of [Yappy.mov](https://yappy.mov): you talk into your phone, and a f
 
 ![Yappy, a blue fluffy toy, next to a phone playing a finished video](public/og.jpg)
 
-One page, built with Vite, React 19, Tailwind CSS 4 and [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass). The finished page is
-written into the HTML when it is built, so it can be read before any script runs.
+Two pages, built with Vite, React 19, Tailwind CSS 4 and [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass). The finished pages are
+written into the HTML when they are built, so they can be read before any script runs.
 
 ## Run it
 
@@ -14,11 +14,14 @@ npm install
 npm run dev
 ```
 
-`npm run build` checks the types, builds, and writes the page into `dist/`. Needs Node 22.18 or newer.
+`npm run build` checks the types, builds, and writes the pages into `dist/`. Needs Node 22.18 or newer.
+
+On Vercel the build stops when `VITE_GOOGLE` is missing. It is the Google client ID for signing in, and it isn't a secret. On your own computer it builds without it, only signing in doesn't work then.
 
 ## Where things are
 
 - `src/App.tsx`: every section, from the talking toy to the scene that stays while you scroll
+- `src/Make.tsx`: the page where a video is ordered (`/make`), with `src/orders.ts` (talks to the order server) and `src/voice.ts` (records and reads recordings)
 - `src/facts.ts`: the videos, the questions and the credits
 - `src/index.css`: all colours and sizes
 - `tools-assets.py`: turns the 3D pictures of the toy into the light files the page loads

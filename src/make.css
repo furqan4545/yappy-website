@@ -1,0 +1,89 @@
+/* The page where a video is ordered. Left, on yellow: what you get, or how loud you are. Right, on white: one thing to do. */
+.order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 45vw); min-height: 100svh; background: var(--paper); position: relative; accent-color: var(--fur); caret-color: var(--fur) }
+.order ::selection { background: var(--sun); color: var(--ink) }
+.num { font-variant-numeric: tabular-nums }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+.top { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 22px 40px; pointer-events: none } .top > * { pointer-events: auto }
+.mine { min-height: 44px; max-width: 100%; padding: 0 18px; border: 0; border-radius: 99px; background: var(--mist); color: var(--fur); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: scale .14s var(--out), background .16s }
+
+/* ---------- the yellow side ---------- */
+.stage { position: sticky; top: 0; height: 100svh; min-height: 560px; background: var(--sun); overflow: clip; isolation: isolate; container-type: size; view-transition-name: stage }
+.rings { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100% }
+.toy { position: absolute; left: 50%; top: 52%; translate: -50% -50% } .toy > img, .toy > canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none }
+.toy.hi { width: min(94cqw, 94cqh, 860px) } .toy.ciao { width: min(72cqw, 72cqh, 620px) } .toy.alone { width: min(76cqw, 72cqh, 640px); aspect-ratio: 1 }
+/* The whole phone is the button. The film fits in whole: its own dark blue goes on above and below. */
+.film { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; outline: none } .screen { position: absolute; inset: 0; scale: 1.012; border-radius: 9% / 4.6%; overflow: hidden; background: #0d1030 } .screen video { display: block; width: 100%; height: 100%; object-fit: contain }
+.watch { position: absolute; z-index: 1; left: 50%; bottom: 2.5%; translate: -50% 0; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 14px 2px 10px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; white-space: nowrap; transition: scale .14s var(--out) } .watch svg { width: 16px; height: 16px }
+@container (max-width: 560px) { .watch { min-height: 28px; padding: 2px 11px 2px 8px; gap: 4px; font-size: 13px } .watch svg { width: 14px; height: 14px } }
+.film:active .watch { scale: .97 } .film:focus-visible .watch { outline: 3px solid var(--fur); outline-offset: 3px }
+.order[data-over] .stage::after { content: "Drop your recording here"; position: absolute; inset: 20px; display: grid; place-items: center; border-radius: var(--round); background: rgb(255 217 59 / .92); border: 3px dashed var(--fur); color: var(--ink); font-size: 24px; font-weight: 500 }
+
+/* ---------- the white side ---------- */
+.desk { display: flex; flex-direction: column; gap: 24px; padding: 104px 40px 20px; view-transition-name: desk } .desk > * { width: 100%; max-width: 400px; margin-inline: auto }
+.desk > :first-child { margin-top: auto } .desk > .legal { margin-top: auto; padding-top: 40px }
+.in { display: grid; gap: 24px } .in > * { min-width: 0 }
+.desk h1 { font-size: 40px; line-height: 1.08; outline: none } .desk h1 + p { margin-top: -10px; color: var(--soft) } .desk h1 + .hint { margin-top: -6px }
+.desk h2 { font-size: 17px; letter-spacing: -.012em; margin-bottom: 4px }
+.soft, .small { color: var(--soft); font-size: 15px; line-height: 1.45 } .small { font-size: 13px } .soft a, .small a { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px }
+.price { font-size: 17px; color: var(--soft) } .mail { color: var(--ink); overflow-wrap: anywhere }
+.bad { color: #a3123a; font-size: 15px; line-height: 1.45 } .hint { background: var(--mist); color: var(--ink) !important; border-radius: 16px; padding: 14px 18px; font-size: 15px; line-height: 1.45 }
+
+/* One main button on a screen, always blue. The other one is the same size, only quieter. */
+.acts { display: grid; gap: 12px }
+.go, .alt { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 24px; border: 0; border-radius: 99px; font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; transition: scale .14s var(--out), background-color .16s }
+.go { background: linear-gradient(90deg, var(--fur-deep) var(--sent, 0%), transparent var(--sent, 0%)) var(--fur); color: #fff } .alt { background: var(--mist); color: var(--fur) }
+.go:active:not([aria-disabled=true], :disabled), .alt:active:not(:disabled), .mine:active, .play:active { scale: .97 }
+.alt[aria-disabled=true] { cursor: progress } .go:disabled, .alt:disabled, .mine:disabled, .back:disabled { opacity: .55; cursor: default } .go[aria-disabled=true] { cursor: progress }
+.go svg { width: 22px; height: 22px } svg.full path { fill: currentColor }
+.back { display: inline-flex; align-items: center; gap: 4px; width: auto !important; min-height: 44px; padding: 0 14px 0 6px; border: 0; border-radius: 99px; background: none; color: var(--fur); font-size: 17px; cursor: pointer; margin-bottom: -16px; translate: -10px 0 } .back svg { width: 22px; height: 22px }
+.desk > .back { margin-left: max(0px, (100% - 400px) / 2) }
+.word { min-height: 44px; padding: 0; border: 0; background: none; color: var(--fur); font-weight: 500; font-size: inherit; cursor: pointer } .out { justify-self: start; font-size: 17px }
+@media (hover: hover) { .go:hover:not(:disabled) { background-color: var(--fur-deep) } .alt:hover:not(:disabled), .mine:hover:not(:disabled) { background: #dfe6ff } .back:hover:not(:disabled) { background: var(--mist) } .word:hover, .legal a:hover { text-decoration: underline; text-underline-offset: .2em } .pick:hover { background: #f6f8ff } }
+
+/* listening to it */
+.listen { display: flex; align-items: center; gap: 16px } .play { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--fur); color: #fff; cursor: pointer; transition: scale .14s var(--out) } .play svg { width: 24px; height: 24px }
+.track { position: relative; flex: 1; min-width: 0; height: 56px; border-radius: 10px } .track:focus-within:has(:focus-visible) { outline: 3px solid var(--fur); outline-offset: 4px } .track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.bars { display: flex; align-items: center; justify-content: space-between; height: 100% } .bars i { flex: 0 1 3px; min-width: 1px; min-height: 3px; border-radius: 9px; background: #b9c5f8 } .bars i[data-on] { background: var(--fur) }
+.line { position: absolute; inset: 25px 7px; border-radius: 9px; background: #7486e8 } .line i { position: relative; display: block; height: 100%; border-radius: 9px; background: var(--fur) } .line i::after { content: ""; position: absolute; right: -9px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; border-radius: 50%; background: var(--fur) }
+.listen > .num { min-width: 2.4em; text-align: end; font-size: 15px }
+.field { display: grid; gap: 8px; font-size: 15px; font-weight: 500 } .field textarea { font: 400 17px/1.4 var(--face); letter-spacing: inherit; color: var(--ink); background: var(--mist); border: 0; border-radius: 18px; padding: 14px 18px; width: 100%; resize: none; field-sizing: content; min-height: 80px; max-height: 260px } .field ::placeholder { color: #5b6388; opacity: 1 } .field textarea:focus-visible { outline: 3px solid var(--fur); outline-offset: 0 }
+
+/* credits: one list, one choice */
+.picks { border: 1px solid #d3dbfb; border-radius: 22px; margin: 0; padding: 0; overflow: clip; min-width: 0 }
+.pick { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; min-height: 60px; padding: 6px 20px; cursor: pointer; font-size: 17px } .pick + .pick { border-top: 1px solid #e2e7fb }
+.pick:has([type=radio]:checked) { background: var(--mist) } .pick:has([type=radio]:focus-visible) { outline: 3px solid var(--fur); outline-offset: -3px; border-radius: 6px } legend + .pick:has([type=radio]:focus-visible) { border-radius: 21px 21px 6px 6px } .pick:last-child:has([type=radio]:focus-visible) { border-radius: 6px 6px 21px 21px }
+.pick b { font-weight: 500 } .pick > span { margin-left: auto; color: var(--soft); text-align: end } .pick i { display: block; font-style: normal; font-size: 13px; color: var(--ink) }
+.pick > label:first-child { flex: 1; display: flex; align-items: center; gap: 14px; min-height: 48px; cursor: pointer }
+.pick [type=radio] { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid #7f88ae; border-radius: 50%; background: var(--paper); outline: none } .pick [type=radio]:checked { border: 7px solid var(--fur) }
+.pick .sum { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 2px; margin: 0 -8px 0 auto; padding: 0 12px; background: var(--paper); border: 1px solid #7f88ae; border-radius: 12px } .pick .sum:focus-within { outline: 3px solid var(--fur); outline-offset: -1px; border-color: transparent } .sum input { flex: 1; width: 5.4em; min-width: 0; min-height: 44px; border: 0; padding: 0; background: none; font: 400 17px/1 var(--face); color: var(--ink); outline: none }
+.means { color: var(--soft); font-size: 15px; line-height: 1.45; min-height: 2.9em; margin-block: -6px -8px }
+.google { display: grid; justify-items: start; min-height: 56px; align-content: center; position: relative } .google > div { width: 100%; min-height: 44px; color-scheme: light } .google[data-state=busy] > div { visibility: hidden } .google > p { position: absolute }
+
+/* talking, and the account */
+.time { font-size: min(88px, 22vw); line-height: 1; letter-spacing: -.045em; color: var(--ink) !important; font-variant-numeric: tabular-nums; margin-top: 0 !important }
+.have { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px } .have p { color: var(--soft); font-size: 15px } .have strong { display: block; font-size: min(56px, 15vw); line-height: 1; letter-spacing: -.035em; margin-bottom: 6px } .have .go { width: auto; white-space: nowrap }
+.rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; padding: 10px 0; font-size: 15px; line-height: 1.4 } .rows li + li { border-top: 1px solid #e2e7fb } .rows li > p { flex: 1 1 11em; min-width: 0 } .rows p > * { display: block; overflow-wrap: anywhere } .rows small { font-size: 13px } .rows small, .rows li > span { color: var(--soft) } .rows button { min-height: 44px; border: 0; background: none; padding: 0; color: var(--fur); font-weight: 500; cursor: pointer }
+.legal { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; font-size: 13px; color: var(--soft) } .legal a { min-height: 44px; display: inline-flex; align-items: center } .legal span { margin-left: auto } @media (max-width: 1000px) { .legal span { margin-left: 0 } }
+
+/* ---------- phones: the yellow part comes only when it has something to show ---------- */
+@media (max-width: 759px) {
+  .order { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr } .top { padding: 14px 24px } .mine { background: rgb(255 255 255 / .9) }
+  .stage { position: relative; height: 42svh; min-height: 300px; max-height: 460px } .toy { top: auto; bottom: 6px; translate: -50% 0 } .toy.hi { width: min(94cqw, (100cqh - 62px) * 1.3187) } .toy.ciao { width: min(70cqw, (100cqh - 62px) * 1.0424) }
+  .desk { padding: 28px 24px 12px; gap: 20px } .desk > * { max-width: 400px } .in { gap: 20px } .desk h1 { font-size: 32px }
+  .desk > :first-child { margin-top: 0 } .desk > .legal { padding-top: 24px } .desk h1 + p { margin-top: -8px }
+  /* The white screens: the top line stands above the text, so that big letters push it down instead of lying on it. */
+  .order[data-white] .stage { display: none } .order[data-white] .top { position: static } .order[data-white] .desk { padding-top: 16px } .order[data-white] .mine { background: var(--mist) }
+  /* Talking: everything yellow. The toy takes the room that the words leave free, so nothing ever lies on it. */
+  .order[data-step=talking] { background: var(--sun); overflow: clip; grid-template-rows: minmax(76px, 1fr) auto } .order[data-step=talking] .stage { height: auto; min-height: 0; max-height: none; overflow: visible } .order[data-step=talking] .rings { height: 100lvh } .order[data-step=talking] .toy { bottom: auto; top: calc(50% + 29px); translate: -50% -50%; width: min(78cqw, 100cqh - 58px) }
+ 
+  .order[data-step=talking] .desk { z-index: 1; padding: 0 24px 32px } .order[data-step=talking] .in { justify-items: center; text-align: center; gap: 14px } .order[data-step=talking] .acts { width: 100%; margin-top: 8px } .order[data-step=talking] .legal { display: none } .order[data-step=talking] .desk h1 { font-size: 24px } .order[data-step=talking] .soft { color: #4a4413; text-wrap: balance }
+}
+@media (max-width: 759px) and (max-height: 700px) { .stage { height: 36svh; min-height: 220px } .in { gap: 16px } .desk { padding-top: 22px } .time { font-size: 72px } .pick { min-height: 52px } }
+@media (max-width: 759px) and (orientation: landscape) and (max-height: 500px) { .order:not([data-step=talking]) .stage { display: none } .order:not([data-step=talking]) .top { position: static } .order:not([data-step=talking]) .mine { background: var(--mist) } .order:not([data-step=talking]) .desk { padding-top: 8px } .order[data-step=talking] .toy { display: none } }
+
+@container (max-height: 150px) { .toy.alone { display: none } }
+@media (max-width: 359px) { .order .top { padding-inline: 20px } .top .brand span { display: none } .desk { padding-inline: 20px } .pick { padding-inline: 14px; gap: 10px } .pick > label:first-child { gap: 10px } .sum input { width: 3.6em } .listen { gap: 12px } }
+
+::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.23, 1, .32, 1) }
+::view-transition-old(desk) { animation-duration: .12s } ::view-transition-new(desk) { animation-duration: .26s }

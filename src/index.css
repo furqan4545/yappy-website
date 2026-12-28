@@ -57,6 +57,8 @@ section { position: relative; scroll-margin-top: 20px }
 h1 { max-width: 12em }
 .hero-act { display: grid; justify-items: end; gap: 14px; flex: none; font-size: 15px; text-align: right }
 
+.pair { display: flex; flex-wrap: wrap; gap: 12px } .second { display: inline-flex; align-items: center; gap: 10px; height: 64px; padding: 0 28px; border: 0; border-radius: 99px; background: #fff; color: var(--ink); font-size: 18px; font-weight: 500; cursor: pointer; transition: scale .14s var(--out) } .second:active { scale: .97 } .second svg { width: 20px; height: 20px } @media (max-width: 760px) { .pair { justify-content: center; gap: 10px } .pair button, .pair a { height: 56px; padding-inline: 22px; font-size: 17px } }
+
 /* 2 */
 .films { background: var(--paper) }
 .row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px max(var(--edge), 50vw - 630px) 12px; scroll-padding-inline: max(var(--edge), 50vw - 630px); scrollbar-width: none; position: relative } .row::-webkit-scrollbar { display: none }
@@ -115,6 +117,7 @@ h1 { max-width: 12em }
 /* 9 */
 .bye { background: var(--mist); text-align: center; overflow: clip } .bye .wrap { padding-top: 120px; display: grid; justify-items: center; gap: 22px } .bye h2 { font-size: clamp(36px, 4.4vw, 60px); letter-spacing: -.026em; line-height: 1.05 } .bye p { color: var(--soft); text-wrap: balance }
 .bye-toy { position: relative; width: min(600px, 92vw); aspect-ratio: 4.9 / 4.7; margin: 12px auto -14px }
+.three p a { color: inherit; font-weight: 600; text-underline-offset: .18em }
 footer { background: var(--mist); color: var(--soft); font-size: 13px; padding-block: 28px 36px; border-top: 1px solid #d3dbfb } footer .wrap { display: flex; justify-content: space-between; align-items: start; gap: 24px; flex-wrap: wrap } footer .legal { display: flex; gap: 4px; margin-top: -11px } footer .legal a { min-height: 44px; display: flex; align-items: center; padding-inline: 10px } @media (hover: hover) { footer .legal a:hover { color: var(--ink) } } footer summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; margin-top: -11px } footer li { max-width: 60ch; padding-block: 4px }
 
 .player { margin: auto; padding: 0; border: 0; background: none; overflow: visible; max-width: none; max-height: none } .player::backdrop { background: rgb(11 10 44 / .86) }
