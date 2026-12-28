@@ -257,7 +257,7 @@ export function Make() {
 
         {step === 'say' && <div className="in">
           <h1 {...h}>Say it.<br />We make the&nbsp;video.</h1>
-          <p>Talk about anything, as long as you like. We turn it into a finished vertical video and email it to you.</p>
+          <p>Talk about anything, as long as you like. We turn it into a finished vertical video and email you the link.</p>
           {!mine && <Elsewhere />}
           <div className="acts"><button type="button" className="go" disabled={asking || !!busy} onClick={() => void record()}><Icon of={Mic01Icon} />Record</button><button type="button" className="alt" disabled={asking} aria-disabled={!!busy} onClick={() => { if (!busy) file.current!.click() }}>{busy ? <span role="status">{busy}</span> : 'Upload a recording'}</button></div>
           <input ref={file} type="file" hidden accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac,video/mp4,video/quicktime" onChange={(e) => { void pick(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} />
@@ -286,9 +286,9 @@ export function Make() {
 
         {step === 'signin' && <div className="in">
           <h1 {...h}>{has && wants ? 'Sign in to get your video' : 'Sign in'}</h1>
-          <p>Your credits and orders are kept in your account, on any device. We email you the finished video.</p>
+          <p>Your credits, orders and finished videos are in your account, on any device. When a video is ready, we also email you a link to it.</p>
           <SignIn done={signedIn} />
-          <p className="soft">We get your name and email address from Google, so that we can send you the video.</p>
+          <p className="soft">We get your name and email address from Google, so that we can send you the link. Only you get it from us, but everybody who has it can watch the video.</p>
         </div>}
 
         {step === 'credits' && <>
@@ -312,7 +312,7 @@ export function Make() {
           <div className="have"><p><strong>{many(left)}</strong>{Math.ceil(left) === 1 ? 'second' : 'seconds'} of credits</p><button type="button" className="go" onClick={() => go('credits', () => setHint(''))}>Buy credits</button></div>
           <section><h2>Videos</h2>{videos.length || unfinished.length ? <ul className="rows">
             {unfinished.map((o) => <Row key={o.id} {...row(o)}><button type="button" onClick={() => go(left >= o.seconds ? 'check' : 'credits', () => { setHint(''); setOld(o) })}>Generate</button></Row>)}
-            {videos.map((o) => <Row key={o.id} {...row(o)}><span>{STATE[o.status]}</span></Row>)}</ul> : <p className="soft">No videos yet. <button type="button" className="word" onClick={again}>Make one</button></p>}</section>
+            {videos.map((o) => <Row key={o.id} {...row(o)}>{o.status === 'sent' && o.film ? <a href={o.film} target="_blank" rel="noreferrer" aria-label={`Watch ${row(o).what}, ${day(o.made)} (opens in a new tab)`}>Watch</a> : <span>{STATE[o.status]}</span>}</Row>)}</ul> : <p className="soft">No videos yet. <button type="button" className="word" onClick={again}>Make one</button></p>}</section>
           {!!mine.payments.length && <section><h2>Payments</h2><ul className="rows">{mine.payments.map((p, i) => <Row key={i} what={`$${p.dollars.toLocaleString('en')}`} under={day(p.made)}><span className="num">{p.status === 'refunded' ? 'Given back' : secs(p.dollars * 60)}</span></Row>)}</ul></section>}
           <button type="button" className="word out" onClick={() => { key.drop(); go('say', () => { setMine(null); setOld(null); setHint('') }) }}>Sign out</button>
         </div>}

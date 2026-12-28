@@ -5,7 +5,7 @@ const GOOGLE = (import.meta.env.VITE_GOOGLE as string | undefined) ?? 'FILLED-IN
 /** Credits in dollars: $1 = 60 seconds. At least $3, no maximum: the last number is only where Stripe itself stops for one payment. */
 export const LEAST = 3, MOST = 999_999
 
-export type Order = { id: string; name?: string; seconds: number; used: number; status: 'ready' | 'queued' | 'sent' | 'returned'; made: number; paid: 0 | 1 }
+export type Order = { id: string; name?: string; seconds: number; used: number; status: 'ready' | 'queued' | 'sent' | 'returned'; made: number; paid: 0 | 1; /** The customer's page of the finished video. Null until it is there, or when we sent it another way. */ film: string | null }
 export type Me = { email: string; name: string; left: number; orders: Order[]; payments: { made: number; dollars: number; status: 'paid' | 'refunded' }[] }
 
 /* ---------- who is signed in ---------- */
