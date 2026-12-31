@@ -212,7 +212,7 @@ export function App() {
         <nav aria-label="Page"><a href="#videos">Videos</a><a href="#how">How it works</a><a href="#questions">Questions</a><a href="/mac">Mac app</a><a href={CODE}>GitHub</a></nav>
       </header>
       <main id="main"><span id="top" /><Hero /><Films /><Story /><Closer /><Looks /><Night /><Get /><Plain /><Asked /><Bye /></main>
-      <footer><div className="wrap"><p>© 2026 Epoxlab, LLC. Videos are made with Claude, or the model you choose on your Mac.</p><nav className="legal" aria-label="Help and legal"><a href="/mac">Mac app</a><a href={CODE}>GitHub</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
+      <footer><div className="wrap"><p>© 2026 Epoxlab, LLC. Videos are made with Claude, or the model you choose on your Mac.</p><nav className="legal" aria-label="Help and legal"><a href="/mac">Mac app</a><a href={CODE}>GitHub</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/rules">What isn’t allowed</a></nav><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
       <Player id={film} close={() => setFilm(null)} />
     </Stage.Provider>
   )
