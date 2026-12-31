@@ -22,7 +22,8 @@ On Vercel the build stops when `VITE_GOOGLE` is missing. It is the Google client
 
 - `src/App.tsx`: every section, from the talking toy to the scene that stays while you scroll
 - `src/Make.tsx`: the page where a video is ordered (`/make`), with `src/orders.ts` (talks to the order server) and `src/voice.ts` (records and reads recordings)
-- `src/facts.ts`: the videos, the questions and the credits
+- `src/facts.ts`: the videos, the questions and the credits, and `IPHONE`: put the App Store address in there as soon as Apple has approved the app
+- `public/mac.html`, `public/iphone.html`: where people get the apps. The code of the apps is at [yappy-mov](https://github.com/furqan4545/yappy-mov)
 - `src/index.css`: all colours and sizes
 - `tools-assets.py`: turns the 3D pictures of the toy into the light files the page loads
 

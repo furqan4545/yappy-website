@@ -1,3 +1,8 @@
+/** The code of both apps. The Mac download hangs on its newest release (public/mac.html). */
+export const CODE = 'https://github.com/furqan4545/yappy-mov'
+/** Empty until Apple has approved the iPhone app. With its App Store address the page offers it, instead of asking people to wait. Then also public/iphone.html and public/mac.html. */
+export const IPHONE = ''
+
 /** Everything the page says about the films. Every film was made by Yappy.mov; `said` is how the voice note begins or its best line, word for word. */
 export type Film = { id: string; look: string; said: string; seconds: number }
 export const FILMS: Record<string, Film> = {
@@ -18,7 +23,8 @@ export const QUESTIONS = [
   { id: 'time', q: 'How long does a video take on my Mac?', a: 'Real clips take a few minutes. Drawn and 3D videos take about 10 to 15. A big explainer takes about half an hour. You can close the app while you wait.' },
   { id: 'need', q: 'What do I need to use it for free?', a: 'A Mac with an Apple chip, macOS 13 or newer, our free Mac app, and your own paid Claude plan. On the Mac you can choose ChatGPT (Plus or higher) or DeepSeek instead. Your Mac makes the videos, so leave it on.' },
   { id: 'mine', q: 'Can I post the videos anywhere?', a: 'Yes. Your videos are yours. The music and sounds are free to use, for business too. Some clips and photos ask you to name who made them, and logos still belong to their companies.' },
-  { id: 'when', q: 'When can I get the app?', a: 'It is being tested right now. It is coming to iPhone and Android. Until then you can order a video at yappy.mov/make.' },
+  { id: 'when', q: 'When can I get the iPhone app?', a: IPHONE ? 'Now. It is free in the App Store.' : 'In about 48 hours. Apple has to approve it first, so please wait a little. The Mac app is here already: get it at yappy.mov/mac and set it up while you wait. Android comes later.' },
+  { id: 'code', q: 'Is the code open?', a: 'Yes. The phone app and the Mac app are open source at github.com/furqan4545/yappy-mov. Read the code, change it, and build your own.' },
 ]
 
 export const CREDITS = [

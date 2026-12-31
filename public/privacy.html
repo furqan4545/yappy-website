@@ -52,23 +52,24 @@ footer p+p{margin-top:.25rem}
 </head>
 <body>
 <div>
-<header class="bar"><a class="brand" href="/"><img src="/icon-96.webp" width="34" height="34" alt="">Yappy.mov</a><nav aria-label="Help and legal"><a href="/support">Support</a><a href="/privacy" aria-current="page">Privacy</a><a href="/terms">Terms</a></nav></header>
+<header class="bar"><a class="brand" href="/"><img src="/icon-96.webp" width="34" height="34" alt="">Yappy.mov</a><nav aria-label="Help and legal"><a href="/mac">Mac</a><a href="/support">Support</a><a href="/privacy" aria-current="page">Privacy</a><a href="/terms">Terms</a></nav></header>
 </div>
 <main class="in">
 <h1>Yappy.mov privacy</h1>
-<p class="when">Last changed: 29 December 2026</p>
+<p class="when">Last changed: 31 December 2026</p>
 <p>You talk, Yappy.mov makes a video. This page says where your voice, your photos and your videos go on the way. There are no ads in the app, nobody follows what you do in it, and we never sell anything about you.</p>
 <h2>When your own computer makes the video</h2>
-<p>You need no account and we receive nothing. Not your recording, not your words, not your video.</p>
+<p>You need no account, and we keep nothing. Not your recording, not your words, not your video.</p>
 <ul>
 <li><strong>Your computer</strong> gets the recording and the photos and videos you add. They are deleted from it 7 days after the video was made. The finished video stays there until you delete it in the app.</li>
 <li><strong>Claude, made by Anthropic</strong>, gets the words you said, notes about how you sounded (louder, slower, happier), and still pictures of the scenes to check them. The recording itself is never sent to Claude. If you add your own photos, or stills of your own videos, Claude sees those too, to know where they fit. This happens under your own Claude account and its settings.</li>
 <li><strong>If you choose another model</strong> in the settings of Yappy on your computer, it gets exactly the same instead of Claude: <strong>ChatGPT, made by OpenAI</strong>, under your own ChatGPT account, or <strong>DeepSeek, a company in China</strong>, with a key of your own. That key stays in your Mac’s Keychain. Where this page says Claude, it then means that model.</li>
-<li><strong>Away from your Wi-Fi</strong>, everything between your phone and your computer passes through Cloudflare. To find your computer again, a locked note with its address is left on ntfy.sh. Only your phone can open it. You can turn this off on your computer.</li>
+<li><strong>Between your phone and your computer</strong> is a small server of ours, link.yappy.mov, which runs at Cloudflare. Away from your Wi-Fi, your recording and your video pass through it. It hands them on and doesn’t keep them. It only remembers whether your computer is online, and for about two days how far each video is. That is locked, and only your phone can open it.</li>
+<li><strong>When that server can’t be reached</strong>, your computer opens another way through Cloudflare. So that your phone finds it, a locked note with its address is left on ntfy.sh. Only your phone can open that, too.</li>
 <li><strong>To show real things</strong>, your computer looks up what you talk about on the web: the names of brands, people and places, and the page addresses that are in your note. It opens those pages, searches Google and DuckDuckGo, and gets facts and pictures from Wikipedia, Wikidata, Wikimedia Commons and Simple Icons. When a page is shown being used, words that fit your note are typed into it. These sites see those words and your computer’s internet address, like with any website. They never get your recording.</li>
 <li><strong>Music and tools</strong> are downloaded once from the places that publish them: GitHub, Hugging Face, the Python Package Index, Google and the Internet Archive. A piece of music that isn’t on your computer yet is fetched from the Internet Archive when a video needs it. Your finished video is listened to on your computer only.</li>
 <li><strong>For real clips</strong>, your computer sends a few search words to Wikimedia Commons, for example “rainy street”, and fetches clips from there, from the Internet Archive and from ISO Republic. Those sites see its internet address, like with any website.</li>
-<li><strong>To tell you a video is ready</strong> while the app is closed, a short message with the video’s title goes through Expo and then Apple or Google.</li>
+<li><strong>To tell you a video is ready</strong>, your phone asks your computer and shows the message itself. It doesn’t go through anybody else.</li>
 </ul>
 <h2>Your cloned voice</h2>
 <p>With “Use my cloned voice” on, AI says your words again in your own voice, clean like in a studio. This needs a copy of your voice.</p>

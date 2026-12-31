@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, ArrowRight01Icon, PlayIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon, Download04Icon, PlayIcon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassAccordion, GlassAccordionClose, GlassAccordionContent, GlassAccordionItem, GlassAccordionList, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
-import { CREDITS, FILMS, QUESTIONS, ROW } from './facts'
+import { CODE, CREDITS, FILMS, IPHONE, QUESTIONS, ROW } from './facts'
 import { Player } from './Player'
 import { HI, Waving, useStill } from './Toy'
 import TOY from './toy.json'
@@ -63,7 +63,7 @@ function Hero() {
     <section className="hero" aria-labelledby="h1" ref={box}>
       <canvas ref={rings} className="hero-rings" aria-hidden />
       <div className="hero-toy" style={{ aspectRatio: TOY.hi.ratio }}>
-        <div className="hero-screen" style={{ left: pct(s.left), top: pct(s.top), width: pct(s.width), height: pct(s.height) }}><Film id="hotdog" playing={moving && seen && !still} /></div>
+        <button type="button" className="hero-screen" style={{ left: pct(s.left), top: pct(s.top), width: pct(s.width), height: pct(s.height) }} onClick={() => open('hotdog')} aria-label="Watch one: play this video with sound"><Film id="hotdog" playing={moving && seen && !still} /><span className="watch"><Icon of={PlayIcon} />Watch one</span></button>
         <Waving name="hi" pose={TOY.hi} first when={seen} still={still} tick={tick} sizes="(max-width: 760px) 120vw, 980px" alt="Yappy, a blue fluffy toy, waves and holds a phone that plays a finished video" />
       </div>
       <div className="hero-words wrap">
@@ -72,8 +72,8 @@ function Hero() {
           <h1 id="h1">Yap at your phone. Get&nbsp;a&nbsp;video back.</h1>
         </div>
         <div className="hero-act">
-          <p>$1 for 60 seconds. iPhone and Android app coming soon.</p>
-          <div className="pair"><button type="button" className="second" onClick={() => open('hotdog')}><Icon of={PlayIcon} />Watch one</button><GlassButton asChild size="xl" material="tinted" className="main"><a href="/make">Make a video</a></GlassButton></div>
+          <p>{IPHONE ? 'Free for your iPhone and your Mac.' : 'The Mac app is free and out now. The iPhone app needs Apple’s approval first. That takes about 48 hours.'}</p>
+          <div className="pair"><a className="second" href="/mac"><Icon of={Download04Icon} />Get the Mac app</a><GlassButton asChild size="xl" material="tinted" className="main"><a href="/make">Make a video</a></GlassButton></div>
         </div>
       </div>
     </section>
@@ -224,13 +224,30 @@ const Night = () => (
   </section>
 )
 
-/* ---------- 7. price and privacy ---------- */
+/* ---------- 7. how to get it ---------- */
+const Get = () => (
+  <section className="get" id="get" aria-labelledby="get-h">
+    <div className="wrap get-in">
+      <div>
+        <h2 id="get-h">Put Yappy on your&nbsp;Mac.</h2>
+        <ul className="ways">
+          <li><div><h3>Mac app</h3><p>Free and out now. It makes the videos.</p></div><a className="go" href="/mac">Get the Mac app</a></li>
+          <li><div><h3>iPhone app</h3><p>{IPHONE ? 'Free. It records you and shows the video.' : 'Please wait a little. Apple has to approve it first.'}</p></div>{IPHONE ? <a className="go" href={IPHONE}>Get the iPhone app</a> : <span className="soon"><Icon of={Clock01Icon} />About 48 hours</span>}</li>
+          <li><div><h3>The code</h3><p>Open for everybody. Change it, build your own.</p></div><a className="go quiet" href={CODE}>See it on GitHub</a></li>
+        </ul>
+      </div>
+      <img className="window" src="/mac-window.webp" srcSet="/mac-window-s.webp 800w, /mac-window.webp 1520w" sizes="(max-width: 1100px) 90vw, 700px" width={1520} height={1004} loading="lazy" alt="Yappy on a Mac. It says “Ready when you are” and shows that an iPhone is connected." />
+    </div>
+  </section>
+)
+
+/* ---------- 8. price and privacy ---------- */
 const Plain = () => (
   <section className="plain" aria-labelledby="plain-h">
     <div className="wrap">
       <div className="head"><h2 id="plain-h">Free if you have a&nbsp;Mac and Claude.</h2></div>
       <ul className="three">
-        <li><h3>$0 on your own Mac</h3><p>Your Mac makes the videos with your own Claude plan. No account, and nothing to pay us.</p></li>
+        <li><h3>$0 on your own Mac</h3><p>Your Mac makes the videos with your own Claude plan. No account, and nothing to pay us. <a href="/mac">Get the Mac app</a></p></li>
         <li><h3>$1 for 60 seconds if we make it</h3><p>No Mac? Record your voice here and we make the video for you. Minimum $3 in credits, which is 180 seconds. No subscription. <a href="/make">Make a video</a></p></li>
         <li><h3>Your voice stays yours</h3><p>When your own Mac makes the video, we never get your recording, your words or your video. Claude reads your words and sees the photos you add, under your own Claude plan. It never gets the recording. When we make it, we delete your recording 30 days after we send you the video.</p></li>
       </ul>
@@ -238,7 +255,7 @@ const Plain = () => (
   </section>
 )
 
-/* ---------- 8. questions ---------- */
+/* ---------- 9. questions ---------- */
 const Asked = () => (
   <section className="asked" id="questions" aria-labelledby="asked-h">
     <div className="wrap asked-in">
@@ -251,7 +268,7 @@ const Asked = () => (
   </section>
 )
 
-/* ---------- 9. goodbye ---------- */
+/* ---------- 10. goodbye ---------- */
 function Bye() {
   const { open } = useContext(Stage); const still = useStill(); const toy = useRef<HTMLDivElement>(null); const seen = useSeen(toy, '0px 0px -45% 0px')
   return (
@@ -274,10 +291,10 @@ export function App() {
       <a className="skip" href="#main">Skip to the content</a>
       <header className="bar">
         <a className="brand" href="#top" aria-label="Yappy.mov, back to the top"><img src="/icon-96.webp" width={36} height={36} alt="" /><span>Yappy.mov</span></a>
-        <nav aria-label="Page"><a href="#videos">Videos</a><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
+        <nav aria-label="Page"><a href="#videos">Videos</a><a href="#how">How it works</a><a href="#questions">Questions</a><a href="/mac">Mac app</a><a href={CODE}>GitHub</a></nav>
       </header>
-      <main id="main"><span id="top" /><Hero /><Films /><Story /><Closer /><Looks /><Night /><Plain /><Asked /><Bye /></main>
-      <footer><div className="wrap"><p>© 2026 Epoxlab, LLC. Videos are made with Claude, or the model you choose on your Mac.</p><nav className="legal" aria-label="Help and legal"><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
+      <main id="main"><span id="top" /><Hero /><Films /><Story /><Closer /><Looks /><Night /><Get /><Plain /><Asked /><Bye /></main>
+      <footer><div className="wrap"><p>© 2026 Epoxlab, LLC. Videos are made with Claude, or the model you choose on your Mac.</p><nav className="legal" aria-label="Help and legal"><a href="/mac">Mac app</a><a href={CODE}>GitHub</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><details><summary>Credits</summary><ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul></details></div></footer>
       <Player id={film} close={() => setFilm(null)} />
     </Stage.Provider>
   )
