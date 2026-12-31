@@ -11,11 +11,11 @@ export function useStill() {
 /* ---------- the toy says hi: one short wave, then it stands still ---------- */
 export const HI = 2000
 export type Pose = { ratio: number; frames: number; rest: number; arm: { x: number; y: number; w: number; h: number } }
-/** One whole picture, and the waving arm in small ones. Everything is drawn on one canvas, so there are no seams. Calls `tick` while it moves. */
-export function Waving({ name, pose, alt, when, still, first, sizes, tick }: { name: string; pose: Pose; alt: string; when: boolean; still: boolean; first?: boolean; sizes: string; tick?: (t: number) => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null), img = useRef<HTMLImageElement>(null), done = useRef(false), [drawn, setDrawn] = useState(false)
+/** One whole picture, and the waving arm in small ones. Everything is drawn on one canvas, so there are no seams. Calls `tick` while it moves. `turn`: every new number is one more wave, 0 is none. */
+export function Waving({ name, pose, alt, turn, still, first, sizes, tick }: { name: string; pose: Pose; alt: string; turn: number; still: boolean; first?: boolean; sizes: string; tick?: (t: number) => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null), img = useRef<HTMLImageElement>(null), done = useRef(0), [drawn, setDrawn] = useState(false)
   useEffect(() => {
-    if (!when || still || done.current) return
+    if (!turn || still || done.current === turn) return
     let raf = 0, off = false; const small = innerWidth < 760 ? '-s' : '', whole = new Image(), arms = new Image()
     whole.src = `/toy/${name}${small}.webp`; arms.src = `/toy/${name}-arm${small}.webp`
     void Promise.all([whole.decode(), arms.decode()]).then(() => {
@@ -28,12 +28,12 @@ export function Waving({ name, pose, alt, when, still, first, sizes, tick }: { n
         const k = clamp((now - start) / HI); tick?.(now - start)
         // Three swings that grow out of the resting arm and settle back into it.
         const much = Math.sin(Math.PI * k) ** .6; draw(Math.round(clamp(rest + much * (.5 - rest + .5 * Math.sin(k * Math.PI * 6))) * (pose.frames - 1)))
-        if (k < 1) raf = requestAnimationFrame(step); else done.current = true
+        if (k < 1) raf = requestAnimationFrame(step); else done.current = turn
       }
       raf = requestAnimationFrame(step)
     }).catch(() => {})
     return () => { off = true; cancelAnimationFrame(raf) }
-  }, [when, still, name, pose, tick])
+  }, [turn, still, name, pose, tick])
   return <>
     <img ref={img} src={`/toy/${name}.webp`} srcSet={`/toy/${name}-s.webp 860w, /toy/${name}.webp 1560w`} sizes={sizes} alt={alt} fetchPriority={first ? 'high' : undefined} loading={first ? undefined : 'lazy'} style={{ opacity: drawn ? 0 : 1 }} />
     <canvas ref={canvas} aria-hidden style={{ opacity: drawn ? 1 : 0 }} />

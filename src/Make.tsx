@@ -34,13 +34,13 @@ function Stage({ step, mic, big, watch }: { step: Step; mic: Mic | null; big: bo
     <div className="stage">
       <Rings level={mic?.level} still={still} />
       {step === 'talking' ? <div className="toy alone"><img src="/toy/turn12.webp" alt="" width={900} height={900} /></div>
-        : step === 'queue' ? <div className="toy ciao" style={{ aspectRatio: TOY.ciao.ratio }}><Waving name="ciao" pose={TOY.ciao} when still={still} sizes="(max-width: 759px) 60vw, 600px" alt="" /></div>
+        : step === 'queue' ? <div className="toy ciao" style={{ aspectRatio: TOY.ciao.ratio }}><Waving name="ciao" pose={TOY.ciao} turn={1} still={still} sizes="(max-width: 759px) 60vw, 600px" alt="" /></div>
           : <div className="toy hi" style={{ aspectRatio: TOY.hi.ratio }}>
             <button type="button" className="film" aria-label="Watch one: a finished video, made from a voice note about the hot dog at Costco" style={{ left: pct(s.left), top: pct(s.top), width: pct(s.width), height: pct(s.height) }} onClick={watch}>
               <span className="screen"><video ref={film} src="/films/hotdog-s.mp4" poster="/films/hotdog-first.webp" muted playsInline preload="metadata" aria-hidden onEnded={(e) => e.currentTarget.load()} /></span>
               <span className="watch"><Icon of={PlayIcon} full />Watch one</span>
             </button>
-            <Waving name="hi" pose={TOY.hi} first when={false} still={still} sizes="(max-width: 759px) 90vw, 760px" alt="Yappy, a blue fluffy toy, holds a phone that plays a finished video" />
+            <Waving name="hi" pose={TOY.hi} first turn={0} still={still} sizes="(max-width: 759px) 90vw, 760px" alt="Yappy, a blue fluffy toy, holds a phone that plays a finished video" />
           </div>}
     </div>
   )

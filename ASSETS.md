@@ -4,7 +4,7 @@
 
 - Yappy, the blue plush character, in every picture of it: `public/toy/`, `public/og.jpg`, `public/icon-96.webp`, `public/mac-window.webp`, `public/favicon.png`, `public/apple-touch-icon.png`
 - The name Yappy.mov
-- The videos and their voices: `public/films/`
+- The videos and their voices: `public/films/`, and the pictures taken from them: `public/scenes/`
 
 **Made by others, under their own licences:**
 

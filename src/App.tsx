@@ -1,49 +1,25 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon, Download04Icon, PlayIcon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassAccordion, GlassAccordionClose, GlassAccordionContent, GlassAccordionItem, GlassAccordionList, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
 import { CODE, CREDITS, FILMS, IPHONE, QUESTIONS, ROW } from './facts'
+import { Film, Icon, Phone, Stage, clamp, useNarrow, useSeen } from './parts'
+import { Night } from './Night'
+import { Pencil } from './Pencil'
 import { Player } from './Player'
+import { Story } from './Story'
 import { HI, Waving, useStill } from './Toy'
 import TOY from './toy.json'
 
-/* ---------- small helpers ---------- */
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const ease = (v: number) => { const k = clamp(v); return k * k * (3 - 2 * k) }
-/** 0 before a, 1 from b on. */
-const ramp = (v: number, a: number, b: number) => ease((v - a) / (b - a))
+/* Rule of this page (the owner, 31 December 2026): nothing moves because somebody scrolls. What moves, moves by itself or because somebody touches it. */
 const pct = (v: number) => `${(v * 100).toFixed(3)}%`
 
-function useNarrow() {
-  const [narrow, set] = useState(false)
-  useEffect(() => { const q = matchMedia('(max-width: 760px)'); const f = () => set(q.matches); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, [])
-  return narrow
-}
-function useSeen<T extends Element>(ref: RefObject<T | null>, margin = '0px') {
-  const [seen, set] = useState(false)
-  useEffect(() => { const o = new IntersectionObserver(([e]) => set(e.isIntersecting), { rootMargin: margin }); if (ref.current) o.observe(ref.current); return () => o.disconnect() }, [ref, margin])
-  return seen
-}
-
-/** Films rest while the big player is open. */
-const Stage = createContext({ moving: true, open: (_: string) => {} })
-
-function Film({ id, playing, muted = true, videoRef, className }: { id: string; playing: boolean; muted?: boolean; videoRef?: RefObject<HTMLVideoElement | null>; className?: string }) {
-  const own = useRef<HTMLVideoElement>(null); const ref = videoRef ?? own; const near = useSeen(ref, '400px'); const [ready, setReady] = useState(false)
-  useEffect(() => { if (near) setReady(true) }, [near])
-  useEffect(() => { const v = ref.current; if (!v || !ready) return; if (playing) void v.play().catch(() => {}); else v.pause() }, [playing, ready, id, ref])
-  useEffect(() => { if (ref.current) ref.current.muted = muted }, [muted, ref])
-  return <video ref={ref} className={className} src={ready ? `/films/${id}-s.mp4` : undefined} poster={`/films/${id}.webp`} muted loop playsInline preload="metadata" aria-label={`${FILMS[id].look} video made from the voice note “${FILMS[id].said}”`} />
-}
-
-function Phone({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
-  return <div className={`phone ${className}`} style={style}><div className="phone-screen">{children}</div></div>
-}
-const Icon = ({ of }: { of: typeof PlayIcon }) => <HugeiconsIcon icon={of} strokeWidth={2} />
-
 /* ---------- 1. first screen ---------- */
+/** The arrows loop out from under the words and end on the button. */
+const PAPER: [number, number, number, number] = [-8, -104, 508, 206]
+const FREE = ['M462,14 C470,44 434,60 408,47 C390,36 402,16 421,27 C442,42 392,58 344,51 C300,45 270,58 262,92', 'M243,72 C249,80 255,87 262,94 C268,85 276,78 286,72']
+const PAID = ['M34,14 C26,44 62,60 90,47 C108,36 96,16 77,27 C56,42 108,58 158,51 C202,45 232,58 240,92', 'M217,73 C225,79 233,86 240,94 C246,86 252,79 260,71']
 function Hero() {
   const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLDivElement>(null), rings = useRef<HTMLCanvasElement>(null); const seen = useSeen(box)
   // The hi leaves the mouth in soft rings. They come to rest with the arm.
@@ -64,7 +40,7 @@ function Hero() {
       <canvas ref={rings} className="hero-rings" aria-hidden />
       <div className="hero-toy" style={{ aspectRatio: TOY.hi.ratio }}>
         <button type="button" className="hero-screen" style={{ left: pct(s.left), top: pct(s.top), width: pct(s.width), height: pct(s.height) }} onClick={() => open('hotdog')} aria-label="Watch one: play this video with sound"><Film id="hotdog" playing={moving && seen && !still} /><span className="watch"><Icon of={PlayIcon} />Watch one</span></button>
-        <Waving name="hi" pose={TOY.hi} first when={seen} still={still} tick={tick} sizes="(max-width: 760px) 120vw, 980px" alt="Yappy, a blue fluffy toy, waves and holds a phone that plays a finished video" />
+        <Waving name="hi" pose={TOY.hi} first turn={1} still={still} tick={tick} sizes="(max-width: 760px) 120vw, 980px" alt="Yappy, a blue fluffy toy, waves and holds a phone that plays a finished video" />
       </div>
       <div className="hero-words wrap">
         <div>
@@ -72,8 +48,11 @@ function Hero() {
           <h1 id="h1">Yap at your phone. Get&nbsp;a&nbsp;video back.</h1>
         </div>
         <div className="hero-act">
-          <p>{IPHONE ? 'Free for your iPhone and your Mac.' : 'The Mac app is free and out now. The iPhone app needs Apple’s approval first. That takes about 48 hours.'}</p>
-          <div className="pair"><a className="second" href="/mac"><Icon of={Download04Icon} />Get the Mac app</a><GlassButton asChild size="xl" material="tinted" className="main"><a href="/make">Make a video</a></GlassButton></div>
+          <div className="pair">
+            <div className="way"><Pencil words="This is free" arrow={FREE} box={PAPER} wait={700} /><a className="second" href="/mac"><Icon of={Download04Icon} />Get the Mac app</a></div>
+            <div className="way"><Pencil words="This is paid" arrow={PAID} box={PAPER} wait={1300} /><GlassButton asChild size="xl" material="tinted" className="main"><a href="/make">Make a video</a></GlassButton></div>
+          </div>
+          <p>{IPHONE ? 'Free for your iPhone and your Mac.' : 'The iPhone app needs Apple’s approval first. That takes about 48 hours.'}</p>
         </div>
       </div>
     </section>
@@ -108,53 +87,6 @@ function Films() {
   )
 }
 
-/* ---------- 3. the scene that stays: talk, edit, done ---------- */
-const TURNS = 25
-const WORDS = ['why', 'the', 'hot dog', 'still costs', '$1.50']
-const STEPS = [
-  { b: 'You talk.', t: 'About anything. Say “um”. Lose your thread. Start again.' },
-  { b: 'It edits.', t: 'The ums and long pauses go. Your best words become captions, and pictures, music and sounds land right on them.' },
-  { b: 'You post.', t: 'A finished vertical video comes back to your phone. Watch it, save it, share it.' },
-]
-function Story() {
-  const { moving } = useContext(Stage); const still = useStill(); const box = useRef<HTMLDivElement>(null), toy = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null)
-  const near = useSeen(box, '900px'), seen = useSeen(box); const [step, setStep] = useState(0)
-  useEffect(() => {
-    if (!near) return
-    const small = innerWidth < 760, g = toy.current!.getContext('2d')!, pics: HTMLImageElement[] = []; let frame = -1, want = 0, raf = 0, eased = -1
-    const draw = () => { const n = Math.round(want), p = pics[n]; if (!p?.complete || !p.naturalWidth || n === frame) return; frame = n; const c = toy.current!; if (c.width !== p.naturalWidth) { c.width = p.naturalWidth; c.height = p.naturalHeight } g.clearRect(0, 0, c.width, c.height); g.drawImage(p, 0, 0) }
-    for (let i = 0; i < TURNS; i++) { const p = new Image(); p.onload = draw; p.src = `/toy/turn${i}${small ? '-s' : ''}.webp`; pics.push(p) }
-    const look = () => {
-      const r = box.current!.getBoundingClientRect(), k = clamp(-r.top / Math.max(1, r.height - innerHeight))
-      eased = eased < 0 || still ? k : eased + (k - eased) * .2
-      const p = eased, st = stage.current!.style
-      // Faces what is happening: right, then left, then right again.
-      want = p < .5 ? 2 + 20 * ramp(p, .2, .42) : 22 - 20 * ramp(p, .58, .78)
-      draw()
-      st.setProperty('--wave', String(ramp(p, -.02, .05) * (1 - ramp(p, .26, .38)))); st.setProperty('--burst', String(ramp(p, .28, .44))); st.setProperty('--join', String(ramp(p, .6, .76))); st.setProperty('--done', String(ramp(p, .7, .82)))
-      setStep(p < .3 ? 0 : p < .66 ? 1 : 2)
-      raf = Math.abs(k - eased) > .0005 ? requestAnimationFrame(look) : 0
-    }
-    const kick = () => { if (!raf) raf = requestAnimationFrame(look) }
-    kick(); addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); return () => { cancelAnimationFrame(raf); removeEventListener('scroll', kick); removeEventListener('resize', kick) }
-  }, [near, still])
-  return (
-    <section className="story" id="how" aria-labelledby="how-h" ref={box}>
-      <div className="story-stage" ref={stage} data-step={step}>
-        <h2 id="how-h" className="story-h">Talking is the whole job.</h2>
-        <canvas ref={toy} className="story-toy" width={900} height={900} role="img" aria-label="Yappy turning to follow what happens to the voice note" />
-        <div className="wave" aria-hidden>{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--h': .2 + .8 * Math.abs(Math.sin(i * 1.7) * Math.sin(i * .43 + 1)), '--i': i } as CSSProperties} />)}</div>
-        <div className="bits" aria-hidden>
-          {WORDS.map((w, i) => <b key={w} style={{ '--n': i } as CSSProperties}>{w}</b>)}
-          {['hot-dog', 'thinking-face', 'musical-notes', 'scissors', 'camera'].map((w, i) => <img key={w} src={`/icons/${w}.png`} alt="" loading="lazy" style={{ '--n': i } as CSSProperties} />)}
-        </div>
-        <Phone className="story-phone"><Film id="hotdog" playing={seen && moving && !still && step === 2} /></Phone>
-        <ol className="steps">{STEPS.map((s, i) => <li key={s.b} data-on={step === i}><p><strong>{s.b}</strong> {s.t}</p></li>)}</ol>
-      </div>
-    </section>
-  )
-}
-
 /* ---------- 4. closer look ---------- */
 const PARTS = [
   { id: 'voice', film: 'clips', title: 'Your voice', text: 'Pauses and “ums” are cut out. On your own Mac, your words can also be spoken again in your own voice, clean like in a studio. That needs one extra voice program, and only happens if you say yes.' },
@@ -164,7 +96,7 @@ const PARTS = [
   { id: 'photos', film: 'cartoon', title: 'Your own photos', text: 'In the app, add photos and videos from your phone, and they are cut in where they fit.' },
 ]
 function Closer() {
-  const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLElement>(null); const seen = useSeen(box, '-10% 0px'); const [on, setOn] = useState<string[]>([]); const [film, setFilm] = useState('lake')
+  const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLElement>(null); const seen = useSeen(box, '-10% 0px'); const [on, setOn] = useState<string[]>([]); const [film, setFilm] = useState('cartoon')
   return (
     <section className="closer" aria-labelledby="closer-h" ref={box}>
       <div className="wrap head"><h2 id="closer-h">What goes into a&nbsp;video.</h2></div>
@@ -189,7 +121,7 @@ function Closer() {
 /* ---------- 5. same words, different looks ---------- */
 const LOOKS = [{ value: 'clips', label: 'Real clips' }, { value: 'pencil', label: 'Pencil' }, { value: 'cartoon', label: 'Cartoon' }, { value: 'coffee', label: '3D' }]
 function Looks() {
-  const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLElement>(null); const seen = useSeen(box, '-10% 0px'); const [look, setLook] = useState('clips'); const video = useRef<HTMLVideoElement>(null); const time = useRef(0); const narrow = useNarrow()
+  const { moving, open } = useContext(Stage); const still = useStill(); const box = useRef<HTMLElement>(null); const seen = useSeen(box, '-10% 0px'); const [look, setLook] = useState('pencil'); const video = useRef<HTMLVideoElement>(null); const time = useRef(0); const narrow = useNarrow()
   const same = (a: string, b: string) => FILMS[a].said === FILMS[b].said
   // The same note in another look goes on from the same word.
   const pick = (v: string) => { time.current = same(v, look) ? video.current?.currentTime ?? 0 : 0; setLook(v) }
@@ -200,7 +132,7 @@ function Looks() {
         <div className="head"><h2 id="looks-h">Pick the look you&nbsp;like.</h2></div>
         <div className="panel">
           <p className="quote" key={FILMS[look].said}>{FILMS[look].said}</p>
-          <img className="panel-toy" src="/toy/turn3.webp" alt="" loading="lazy" />
+          <img className="panel-toy" src="/toy/turn3.webp" width={900} height={900} alt="" loading="lazy" />
           <Phone><button className="fill" onClick={() => open(look)} aria-label={`Play the ${FILMS[look].look} video with sound`}><Film key={look} id={look} videoRef={video} playing={seen && moving && !still} /></button></Phone>
           <div className="switch"><GlassTabs aria-label="Look of the video" size="lg" highlightClassName="bg-white" value={look} onValueChange={pick} options={narrow ? LOOKS.map((l) => ({ ...l, label: l.label.replace('Real c', 'C') })) : LOOKS} /></div>
         </div>
@@ -208,21 +140,6 @@ function Looks() {
     </section>
   )
 }
-
-/* ---------- 6. night ---------- */
-const Night = () => (
-  <section className="night" aria-labelledby="night-h">
-    <picture><source media="(max-width: 760px)" srcSet="/toy/sleep-s.webp" /><img src="/toy/sleep.webp" alt="Yappy asleep on a yellow pillow while the phone next to it makes the video" loading="lazy" /></picture>
-    <div className="wrap">
-      <h2 id="night-h">Now go do something&nbsp;else.</h2>
-      <ul>
-        <li><strong>Send it and leave.</strong> You can close the app. The work goes on without you.</li>
-        <li><strong>Give it a while.</strong> On your own Mac, real clips take a few minutes, drawn videos about 15, big explainers about half an hour.</li>
-        <li><strong>Get a ping.</strong> Your phone tells you when the video is ready. If we make it, you get an email.</li>
-      </ul>
-    </div>
-  </section>
-)
 
 /* ---------- 7. how to get it ---------- */
 const Get = () => (
@@ -270,7 +187,8 @@ const Asked = () => (
 
 /* ---------- 10. goodbye ---------- */
 function Bye() {
-  const { open } = useContext(Stage); const still = useStill(); const toy = useRef<HTMLDivElement>(null); const seen = useSeen(toy, '0px 0px -45% 0px')
+  const { open } = useContext(Stage); const still = useStill(); const [turn, setTurn] = useState(0); const busy = useRef(false)
+  const wave = () => { if (!busy.current && !still) { busy.current = true; setTurn((n) => n + 1) } }; const tick = useCallback((ms: number) => { if (ms >= HI) busy.current = false }, [])
   return (
     <section className="bye" aria-labelledby="bye-h">
       <div className="wrap">
@@ -278,7 +196,7 @@ function Bye() {
         <p>Record it here, and we make the video. $1 for 60 seconds, minimum $3.</p>
         <div className="pair"><button type="button" className="second" onClick={() => open('cartoon')}><Icon of={PlayIcon} />Watch one</button><GlassButton asChild size="xl" material="tinted" className="main"><a href="/make">Make a video</a></GlassButton></div>
       </div>
-      <div className="bye-toy" ref={toy}><Waving name="ciao" pose={TOY.ciao} when={seen} still={still} sizes="(max-width: 760px) 92vw, 600px" alt="Yappy waving goodbye" /></div>
+      <div className="bye-toy" onPointerEnter={wave} onClick={wave}><Waving name="ciao" pose={TOY.ciao} turn={turn} tick={tick} still={still} sizes="(max-width: 760px) 92vw, 600px" alt="Yappy waving goodbye" /></div>
     </section>
   )
 }
